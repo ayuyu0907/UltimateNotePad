@@ -1,0 +1,31 @@
+<!-- UNP_TAGS_V1: tag management and assignment, outside note editor form -->
+<dialog id="unp-tag-dialog" class="unp-tag-dialog" aria-labelledby="unp-tag-title">
+  <header class="unp-tag-dialog-header">
+    <h2 id="unp-tag-title" data-unp-i18n="tag.manage">タグ管理</h2>
+    <button type="button" class="unp-tag-close" id="unp-tag-close" aria-label="閉じる">×</button>
+  </header>
+  <div class="unp-tag-dialog-body">
+    <div class="unp-tag-tabs" aria-label="タグ操作">
+      <button type="button" id="unp-tag-tab-assign" data-unp-i18n="tag.assign" aria-pressed="false">メモのタグ</button>
+      <button type="button" id="unp-tag-tab-manage" data-unp-i18n="tag.manage" aria-pressed="true">タグ管理</button>
+    </div>
+    <section id="unp-tag-assign-panel" hidden>
+      <div id="unp-tag-assign-list" class="unp-tag-assign-list"></div>
+    </section>
+    <section id="unp-tag-manage-panel">
+      <form id="unp-tag-form" class="unp-tag-form">
+        <div class="unp-tag-form-fields">
+          <label class="unp-tag-name-field"><span data-unp-i18n="tag.name">タグ名</span><input id="unp-tag-name" name="name" required maxlength="40" autocomplete="off"></label>
+          <label class="unp-tag-color-field"><span data-unp-i18n="tag.color">色</span><input id="unp-tag-color" name="color" type="color" value="#64748b"></label>
+        </div>
+        <div class="unp-tag-form-actions">
+          <button type="button" id="unp-tag-cancel" data-unp-i18n="tag.cancel" hidden>キャンセル</button>
+          <button type="submit" id="unp-tag-submit" data-unp-i18n="tag.create">タグを作成</button>
+        </div>
+      </form>
+      <div id="unp-tag-catalog" class="unp-tag-catalog"></div>
+    </section>
+    <p id="unp-tag-status" class="unp-tag-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<noscript><p class="unp-tag-noscript">タグ管理・付与にはJavaScriptが必要です。タグ絞り込みは検索ボタンで適用できます。</p></noscript>

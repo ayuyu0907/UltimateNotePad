@@ -1,0 +1,16 @@
+<!-- UNP_CHAPTER10_V1 -->
+<dialog id="unp-organize-dialog" class="unp-tag-dialog unp-organize-dialog" aria-labelledby="unp-organize-title">
+ <header class="unp-tag-dialog-header"><h2 id="unp-organize-title" data-unp-i18n="chapter.organize">整理</h2><button type="button" id="unp-organize-close" class="unp-tag-close" aria-label="閉じる">×</button></header>
+ <div class="unp-tag-dialog-body">
+  <nav class="unp-tag-tabs" aria-label="整理"><button type="button" data-organize-tab="folders" data-unp-i18n="chapter.folders" aria-pressed="true">フォルダー</button><button type="button" data-organize-tab="templates" data-unp-i18n="chapter.templates" aria-pressed="false">テンプレート</button></nav>
+  <section id="unp-folder-panel">
+    <form id="unp-folder-form" class="unp-organize-form"><label><span data-unp-i18n="chapter.name">名前</span><input name="name" maxlength="60" required autocomplete="off"></label><div class="unp-organize-actions"><button type="button" data-organize-reset="folders" data-unp-i18n="tag.cancel" hidden>キャンセル</button><button type="submit" data-unp-i18n="chapter.add">追加</button></div></form>
+    <div id="unp-folder-catalog" class="unp-organize-catalog"></div>
+  </section>
+  <section id="unp-template-panel" hidden>
+    <form id="unp-template-form" class="unp-organize-form"><label><span data-unp-i18n="chapter.name">名前</span><input name="name" maxlength="60" required autocomplete="off"></label><label><span data-unp-i18n="editor.titleLabel">タイトル</span><input name="title" maxlength="300" required></label><label><span data-unp-i18n="editor.contentLabel">本文</span><textarea name="content" rows="5" maxlength="200000"></textarea></label><div class="unp-organize-actions"><button type="button" id="unp-copy-template" data-unp-i18n="chapter.copy">編集中のメモをコピー</button><button type="button" data-organize-reset="templates" data-unp-i18n="tag.cancel" hidden>キャンセル</button><button type="submit" data-unp-i18n="chapter.add">追加</button></div></form>
+    <div id="unp-template-catalog" class="unp-organize-catalog"></div>
+  </section>
+  <p id="unp-organize-status" class="unp-tag-status" role="status" aria-live="polite"></p>
+ </div>
+</dialog>

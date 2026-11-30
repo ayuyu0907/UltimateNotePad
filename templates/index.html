@@ -92,15 +92,32 @@
         </div>
         <!-- UNP_FAVORITES_V1 -->
         <nav class="unp-favorite-filter" aria-label="メモの表示範囲">
-          <a href="{{ url_for('index', q=keyword, sort=sort, id=selected_note.id if selected_note else none, favorite=0, tag=tag_id) }}" {% if not favorite_only %}aria-current="page"{% endif %}>
+          <a href="{{ url_for('index', q=keyword, sort=sort, id=selected_note.id if selected_note else none, favorite=0, tag=tag_id, folder=folder_id, view=view) }}" {% if not favorite_only %}aria-current="page"{% endif %}>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>
             <span data-unp-i18n="favorite.all">すべて</span>
           </a>
-          <a href="{{ url_for('index', q=keyword, sort=sort, id=selected_note.id if selected_note else none, favorite=1, tag=tag_id) }}" {% if favorite_only %}aria-current="page"{% endif %}>
+          <a href="{{ url_for('index', q=keyword, sort=sort, id=selected_note.id if selected_note else none, favorite=1, tag=tag_id, folder=folder_id, view=view) }}" {% if favorite_only %}aria-current="page"{% endif %}>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg>
             <span data-unp-i18n="favorite.label">お気に入り</span>
           </a>
         </nav>
+        <input form="note-search-form" type="hidden" name="view" value="{{ view }}">
+        <nav class="unp-view-nav" aria-label="メモの状態">
+          {% for key, text in [('active','メモ'), ('archive','保管済み'), ('trash','ゴミ箱')] %}
+          <a href="{{ url_for('index', view=key, folder=folder_id, tag=tag_id, q=keyword, sort=sort, favorite=1 if favorite_only else 0) }}" {% if view == key %}aria-current="page"{% endif %}><span data-unp-i18n="chapter.{{ key }}">{{ text }}</span></a>
+          {% endfor %}
+        </nav>
+        <div class="unp-folder-filterbar">
+          <label class="visually-hidden" for="unp-folder-filter" data-unp-i18n="chapter.folders">フォルダー</label>
+          <select id="unp-folder-filter" name="folder" form="note-search-form">
+            <option value="0" {% if folder_id == 0 %}selected{% endif %} data-unp-i18n="chapter.allFolders">すべてのフォルダー</option>
+            <option value="-1" {% if folder_id == -1 %}selected{% endif %} data-unp-i18n="chapter.unfiled">未分類</option>
+            {% for folder in folders %}<option value="{{ folder.id }}" {% if folder.id == folder_id %}selected{% endif %}>{{ folder.name }}</option>{% endfor %}
+          </select>
+          <button type="button" class="unp-organize-button" data-open-organize="folders" aria-haspopup="dialog" data-unp-i18n="chapter.manage">管理</button>
+        </div>
+        <button type="button" class="unp-organize-button" data-open-organize="templates" aria-haspopup="dialog" data-unp-i18n="chapter.templates">テンプレート</button>
+        {% if view == 'trash' %}<button type="button" class="unp-organize-button unp-organize-danger" data-chapter-action="empty" data-url="{{ url_for('empty_trash') }}" data-next="{{ url_for('index', view='trash') }}" data-unp-i18n="chapter.emptyTrash">ゴミ箱を空にする</button>{% endif %}
         <div class="unp-tag-filterbar">
           <label class="visually-hidden" for="unp-tag-filter" data-unp-i18n="tag.filter">タグで絞り込む</label>
           <select id="unp-tag-filter" name="tag" form="note-search-form" aria-label="タグで絞り込む">
@@ -124,12 +141,12 @@
           </div>
         </div>
         <div id="unp-pin-status" class="unp-pin-status" role="status" aria-live="polite"></div>
-        <nav class="note-list" aria-label="メモ" data-favorite-only="{{ 1 if favorite_only else 0 }}" data-tag-id="{{ tag_id }}">
+        <nav class="note-list" aria-label="メモ" data-favorite-only="{{ 1 if favorite_only else 0 }}" data-tag-id="{{ tag_id }}" data-folder-id="{{ folder_id }}" data-view="{{ view }}">
           {% for note in notes|default([]) %}
           <!-- UNP_PIN_UI_V1 -->
           <div class="unp-note-row" data-unp-note-id="{{ note.id }}" data-pinned="{{ 1 if note.is_pinned == 1 else 0 }}" data-favorite="{{ 1 if note.is_favorite == 1 else 0 }}">
           <a
-            href="{{ url_for('index', id=note.id, q=keyword, sort=sort, favorite=1 if favorite_only else 0, tag=tag_id) }}"
+            href="{{ url_for('index', id=note.id, q=keyword, sort=sort, favorite=1 if favorite_only else 0, tag=tag_id, folder=folder_id, view=view) }}"
             class="note-card{% if selected_note and selected_note.id == note.id %} active{% endif %}"
             {% if selected_note and selected_note.id == note.id %}aria-current="page"{% endif %}
           >
@@ -139,8 +156,10 @@
               class="note-card-date"
               data-utc="{{ note.updated_at|default('') }}"
             >{{ note.updated_at|default('') }}</time>
+            {% if note.folder_name %}<span class="unp-note-folder">{{ note.folder_name }}</span>{% endif %}
             {% if note.tags %}<span class="unp-tag-chips">{% for tag in note.tags %}<span class="unp-tag-chip" title="{{ tag.name }}"><span class="unp-tag-dot" style="--unp-tag-color:{{ tag.color }}" aria-hidden="true"></span><span class="unp-tag-chip-label">{{ tag.name }}</span></span>{% endfor %}</span>{% endif %}
           </a>
+          {% if view != "trash" %}
           <form class="unp-favorite-form" method="post" action="{{ url_for('set_favorite', note_id=note.id) }}">
             <input type="hidden" name="is_favorite" value="{{ 0 if note.is_favorite == 1 else 1 }}">
             <button class="unp-favorite-button" type="submit"
@@ -156,11 +175,16 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5-3 1-3 5v3l-1 1-4-4-5 5-1-1 5-5-4-4 1-1h3l5-3 1-3z"/></svg>
             </button>
           </form>
+          {% endif %}
           </div>
           {% else %}
           <div class="empty-list">
             <span class="empty-icon" aria-hidden="true">▤</span>
-            {% if keyword %}
+            {% if view == "trash" %}
+            <strong>ゴミ箱にメモはありません</strong><span>復元・完全削除ができます。</span>
+            {% elif view == "archive" %}
+            <strong>アーカイブ済みのメモはありません</strong><span>メモをアーカイブするとここに表示されます。</span>
+            {% elif keyword %}
             <strong>該当するメモはありません</strong>
             <span>検索条件を変更してもう一度お試しください。</span>
             {% elif tag_id %}
@@ -187,7 +211,7 @@
     <main class="workspace" id="main-content">
       <div class="topbar">
         <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> メモ</span>
-        {% if selected_note %}
+        {% if selected_note and view != "trash" %}
         <span
           id="save-status"
           class="save-status"
@@ -201,7 +225,15 @@
       </div>
 
       <section class="editor-panel" aria-label="メモ編集画面">
-        {% if selected_note %}
+        <p id="unp-chapter-status" class="unp-chapter-status" role="status" aria-live="polite"></p>
+        {% if selected_note and view == 'trash' %}
+        <div id="unp-note-organize" class="unp-note-organize" data-note-id="{{ selected_note.id }}">
+          <button type="button" class="unp-organize-button" data-chapter-action="restore" data-url="{{ url_for('restore_note', note_id=selected_note.id) }}" data-next="{{ url_for('index', view='archive' if selected_note.is_archived else 'active', id=selected_note.id) }}" data-unp-i18n="chapter.restore">復元</button>
+          <button type="button" class="unp-organize-button unp-organize-danger" data-chapter-action="purge" data-url="{{ url_for('purge_note', note_id=selected_note.id) }}" data-next="{{ url_for('index', view='trash') }}" data-unp-i18n="chapter.purge">完全削除</button>
+        </div>
+        <h1 class="unp-trash-title">{{ selected_note.title }}</h1>
+        <div class="unp-trash-content">{{ selected_note.content }}</div>
+        {% elif selected_note %}
         <!-- メタ情報はタイトルから離して右上に小さく表示 -->
         <div class="editor-metadata">
           <time
@@ -210,6 +242,15 @@
           >最終更新：{{ selected_note.updated_at|default('') }}</time>
         </div>
 
+        <div id="unp-note-organize" class="unp-note-organize" data-note-id="{{ selected_note.id }}">
+          <label class="visually-hidden" for="unp-note-folder" data-unp-i18n="chapter.move">フォルダー移動</label>
+          <select id="unp-note-folder" data-url="{{ url_for('set_note_folder', note_id=selected_note.id) }}">
+            <option value="0" data-unp-i18n="chapter.unfiled">未分類</option>
+            {% for folder in folders %}<option value="{{ folder.id }}" {% if selected_note.folder_id == folder.id %}selected{% endif %}>{{ folder.name }}</option>{% endfor %}
+          </select>
+          <button type="button" class="unp-organize-button" data-chapter-action="archive" data-value="{{ 0 if selected_note.is_archived else 1 }}" data-url="{{ url_for('set_archive', note_id=selected_note.id) }}" data-next="{{ url_for('index', view='active' if selected_note.is_archived else 'archive', id=selected_note.id) }}" data-unp-i18n="chapter.{{ 'unarchive' if selected_note.is_archived else 'archiveAction' }}">{{ 'アーカイブ解除' if selected_note.is_archived else 'アーカイブ' }}</button>
+          <button type="button" class="unp-organize-button" data-open-organize="templates" data-unp-i18n="chapter.templates">テンプレート</button>
+        </div>
         <div class="unp-editor-tags" id="unp-editor-tags" data-note-id="{{ selected_note.id }}">
           <button type="button" id="unp-tags-assign" class="unp-tag-icon-button" aria-haspopup="dialog" aria-controls="unp-tag-dialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13l-7 7a2 2 0 0 1-3 0L3 13V4h9l8 8a1 1 0 0 1 0 1z"/><circle cx="8" cy="8" r="1.4"/></svg><span data-unp-i18n="tag.assign">メモのタグ</span></button>
           <div class="unp-tag-chips">{% for tag in selected_note.tags %}<span class="unp-tag-chip" title="{{ tag.name }}"><span class="unp-tag-dot" style="--unp-tag-color:{{ tag.color }}" aria-hidden="true"></span><span class="unp-tag-chip-label">{{ tag.name }}</span></span>{% endfor %}</div>
@@ -277,7 +318,7 @@
       </section>
 
       <footer class="workspace-footer">
-        {% if selected_note %}
+        {% if selected_note and view != "trash" %}
         入力内容は自動的に保存されます。手動保存も利用できます。
         {% else %}
         UltimateNotePad — Your space to think.
@@ -309,6 +350,7 @@
       method="POST"
       action="{{ url_for('create_note') }}"
     >
+      <input type="hidden" name="folder_id" value="{{ folder_id if folder_id > 0 else 0 }}">
       <div class="dialog-field">
         <label for="create-title">タイトル <span>*</span></label>
         <input
@@ -336,7 +378,7 @@
     </form>
   </dialog>
 
-  {% if selected_note %}
+  {% if selected_note and view != "trash" %}
   <dialog
     id="delete-note-dialog"
     class="delete-note-dialog"
@@ -345,12 +387,12 @@
   >
     <div class="delete-dialog-body">
       <h2 id="delete-note-heading">
-        メモを削除しますか？
+        ゴミ箱に移動しますか？
       </h2>
 
       <p id="delete-note-description">
-        「{{ selected_note.title }}」を削除します。
-        この操作は元に戻せません。
+        「{{ selected_note.title }}」をゴミ箱に移動します。
+        ゴミ箱から復元できます。
       </p>
 
       <form
@@ -483,5 +525,21 @@
   </div>
 </dialog>
 <noscript><p class="unp-tag-noscript">タグ管理・付与にはJavaScriptが必要です。タグ絞り込みは検索ボタンで適用できます。</p></noscript>
+<!-- UNP_CHAPTER10_V1 -->
+<dialog id="unp-organize-dialog" class="unp-tag-dialog unp-organize-dialog" aria-labelledby="unp-organize-title" data-state-url="{{ url_for('chapter_state') }}" data-folders-create="{{ url_for('create_folder') }}" data-folders-update="{{ url_for('update_folder', folder_id=0) }}" data-folders-delete="{{ url_for('delete_folder', folder_id=0) }}" data-templates-create="{{ url_for('create_template') }}" data-templates-update="{{ url_for('update_template', template_id=0) }}" data-templates-delete="{{ url_for('delete_template', template_id=0) }}" data-templates-use="{{ url_for('use_template', template_id=0) }}">
+ <header class="unp-tag-dialog-header"><h2 id="unp-organize-title" data-unp-i18n="chapter.organize">整理</h2><button type="button" id="unp-organize-close" class="unp-tag-close" aria-label="閉じる">×</button></header>
+ <div class="unp-tag-dialog-body">
+  <nav class="unp-tag-tabs" aria-label="整理"><button type="button" data-organize-tab="folders" data-unp-i18n="chapter.folders" aria-pressed="true">フォルダー</button><button type="button" data-organize-tab="templates" data-unp-i18n="chapter.templates" aria-pressed="false">テンプレート</button></nav>
+  <section id="unp-folder-panel">
+    <form id="unp-folder-form" class="unp-organize-form"><label><span data-unp-i18n="chapter.name">名前</span><input name="name" maxlength="60" required autocomplete="off"></label><div class="unp-organize-actions"><button type="button" data-organize-reset="folders" data-unp-i18n="tag.cancel" hidden>キャンセル</button><button type="submit" data-unp-i18n="chapter.add">追加</button></div></form>
+    <div id="unp-folder-catalog" class="unp-organize-catalog"></div>
+  </section>
+  <section id="unp-template-panel" hidden>
+    <form id="unp-template-form" class="unp-organize-form"><label><span data-unp-i18n="chapter.name">名前</span><input name="name" maxlength="60" required autocomplete="off"></label><label><span data-unp-i18n="editor.titleLabel">タイトル</span><input name="title" maxlength="300" required></label><label><span data-unp-i18n="editor.contentLabel">本文</span><textarea name="content" rows="5" maxlength="200000"></textarea></label><div class="unp-organize-actions"><button type="button" id="unp-copy-template" data-unp-i18n="chapter.copy">編集中のメモをコピー</button><button type="button" data-organize-reset="templates" data-unp-i18n="tag.cancel" hidden>キャンセル</button><button type="submit" data-unp-i18n="chapter.add">追加</button></div></form>
+    <div id="unp-template-catalog" class="unp-organize-catalog"></div>
+  </section>
+  <p id="unp-organize-status" class="unp-tag-status" role="status" aria-live="polite"></p>
+ </div>
+</dialog>
 </body>
 </html>

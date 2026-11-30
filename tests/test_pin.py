@@ -1,3 +1,4 @@
+# UNP_CHAPTER10_V1 — fixture schema updated; original assertions unchanged.
 import os
 import sqlite3
 
@@ -21,7 +22,11 @@ def setup_test_db():
             content TEXT NOT NULL,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
-            is_pinned INTEGER NOT NULL DEFAULT 0
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            is_favorite INTEGER NOT NULL DEFAULT 0,
+            folder_id INTEGER,
+            is_archived INTEGER NOT NULL DEFAULT 0,
+            deleted_at TEXT
         )
         ''')
 

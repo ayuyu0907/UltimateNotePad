@@ -49,6 +49,8 @@ class TagTests(unittest.TestCase):
                 (4,'JavaScript','開発','2026-11-23 10:00:00','2026-11-23 10:00:00',1,0),
             ])
         self.migrate()
+        shutil.copyfile(ROOT / 'migrations/004_complete_chapter10.py', Path('migrations/004_complete_chapter10.py'))
+        runpy.run_path(str(Path('migrations/004_complete_chapter10.py').resolve()), run_name='__main__')
         self.client = app.test_client()
         self.a = self.create('学習')
         self.b = self.create('開発','#aabbcc')
@@ -163,6 +165,8 @@ class TagTests(unittest.TestCase):
 
     def test_delete_note_cascades(self):
         self.assertEqual(self.client.post('/notes/3/delete').status_code,302)
+        self.assertTrue(self.state(3)['note_exists'])  # trash retains relationships
+        self.assertEqual(self.client.post('/notes/3/purge', data={'confirm':'1'}).status_code, 200)
         self.assertFalse(self.state(3)['note_exists'])
         self.assertEqual(len(self.state()['tags']),2)
         self.assertEqual(self.ids(tag_id=self.a),[2,1])

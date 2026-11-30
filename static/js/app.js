@@ -247,7 +247,7 @@
       'editor.lastUpdated':'最終更新：',
       'editor.titleLabel':'メモのタイトル','editor.titlePlaceholder':'無題のメモ',
       'editor.contentLabel':'メモの本文','editor.contentPlaceholder':'ここにメモを書き始めましょう...',
-      'editor.delete':'メモを削除','editor.save':'変更を保存',
+      'editor.delete':'ゴミ箱に移動','editor.save':'変更を保存',
       'editor.welcomeTitle':'書き留める、整理する。',
       'editor.welcomeBody':'左側からメモを選ぶか、新しいメモを作成してください。',
       'editor.welcomeCreate':'＋ 新しいメモを作成',
@@ -257,8 +257,8 @@
       'create.labelTitle':'タイトル','create.labelContent':'本文（任意）',
       'create.placeholderTitle':'例：今日の授業ノート','create.placeholderContent':'メモの内容を入力...',
       'create.cancel':'キャンセル','create.submit':'＋ メモを作成',
-      'delete.title':'メモを削除しますか？','delete.description':'「{title}」を削除します。この操作は元に戻せません。',
-      'delete.cancel':'キャンセル','delete.confirm':'削除する',
+      'delete.title':'ゴミ箱に移動しますか？','delete.description':'「{title}」をゴミ箱に移動します。後から復元できます。',
+      'delete.cancel':'キャンセル','delete.confirm':'ゴミ箱に移動',
       'save.saved':'保存済み','save.saving':'保存中...','save.dirty':'未保存の変更',
       'save.error':'保存失敗','save.retry':'再試行中 ({number}/{max})',
       'save.reconnected':'再接続しました','save.emptyTitle':'タイトルを入力してください',
@@ -294,6 +294,40 @@
       "tag.error.not_found":"対象が見つかりません。",
       "tag.error.database":"データベースエラーが発生しました。",
       "tag.error.uncertain":"状態を確認できません。メモを保存してから再読み込みしてください。",
+      "chapter.organize":"整理",
+      "chapter.folders":"フォルダー",
+      "chapter.templates":"テンプレート",
+      "chapter.name":"名前",
+      "chapter.add":"追加",
+      "chapter.manage":"管理",
+      "chapter.active":"メモ",
+      "chapter.archive":"保管済み",
+      "chapter.trash":"ゴミ箱",
+      "chapter.allFolders":"すべてのフォルダー",
+      "chapter.unfiled":"未分類",
+      "chapter.move":"フォルダー移動",
+      "chapter.archiveAction":"アーカイブ",
+      "chapter.unarchive":"アーカイブ解除",
+      "chapter.restore":"復元",
+      "chapter.purge":"完全削除",
+      "chapter.emptyTrash":"ゴミ箱を空にする",
+      "chapter.copy":"編集中のメモをコピー",
+      "chapter.use":"使用",
+      "chapter.empty":"まだ登録されていません",
+      "chapter.deleteFolder":"フォルダーを削除しますか？メモは未分類に移動します。",
+      "chapter.deleteTemplate":"テンプレートを削除しますか？作成済みメモは残ります。",
+      "chapter.emptyConfirm":"すべてのゴミ箱内メモを完全削除しますか？復元できません。",
+      "chapter.purgeConfirm":"このメモを完全削除しますか？復元できません。",
+      "chapter.saveFirst":"編集中の変更を保存してから操作してください。",
+      "chapter.duplicate":"同じ名前が存在します。",
+      "chapter.invalid":"入力値を確認してください。",
+      "chapter.notFound":"対象が見つかりません。",
+      "chapter.trashTitle":"ゴミ箱にメモはありません",
+      "chapter.trashDesc":"復元・完全削除ができます。",
+      "chapter.archiveTitle":"アーカイブ済みのメモはありません",
+      "chapter.archiveDesc":"アーカイブするとここに表示されます。",
+      "chapter.folderTitle":"該当するメモはありません",
+      "chapter.folderDesc":"フォルダーや検索条件を変更してください。",
       'pin.label':'ピン留め', 'pin.on':'ピン留めする', 'pin.off':'ピン留めを解除',
       'pin.saving':'ピン留めを更新中…', 'pin.pinned':'ピン留めしました', 'pin.unpinned':'ピン留めを解除しました',
       'pin.error':'状態を確認できません。メモを保存してからページを再読み込みしてください。',
@@ -339,7 +373,7 @@
       'editor.lastUpdated':'Last updated: ',
       'editor.titleLabel':'Note title','editor.titlePlaceholder':'Untitled note',
       'editor.contentLabel':'Note content','editor.contentPlaceholder':'Start writing your note...',
-      'editor.delete':'Delete note','editor.save':'Save changes',
+      'editor.delete':'Move to trash','editor.save':'Save changes',
       'editor.welcomeTitle':'Capture it. Organize it.',
       'editor.welcomeBody':'Choose a note on the left or create a new note.',
       'editor.welcomeCreate':'+ Create a new note',
@@ -349,8 +383,8 @@
       'create.labelTitle':'Title','create.labelContent':'Content (optional)',
       'create.placeholderTitle':'e.g. Today’s class notes','create.placeholderContent':'Write a note...',
       'create.cancel':'Cancel','create.submit':'+ Create note',
-      'delete.title':'Delete this note?','delete.description':'Delete “{title}”? This cannot be undone.',
-      'delete.cancel':'Cancel','delete.confirm':'Delete',
+      'delete.title':'Move to trash?','delete.description':'Move “{title}” to trash? You can restore it later.',
+      'delete.cancel':'Cancel','delete.confirm':'Move to trash',
       'save.saved':'Saved','save.saving':'Saving...','save.dirty':'Unsaved changes',
       'save.error':'Save failed','save.retry':'Retrying ({number}/{max})',
       'save.reconnected':'Reconnected','save.emptyTitle':'Please enter a title',
@@ -386,6 +420,40 @@
       "tag.error.not_found":"The item was not found.",
       "tag.error.database":"A database error occurred.",
       "tag.error.uncertain":"Could not confirm the state. Save your note, then reload.",
+      "chapter.organize":"Organize",
+      "chapter.folders":"Folders",
+      "chapter.templates":"Templates",
+      "chapter.name":"Name",
+      "chapter.add":"Add",
+      "chapter.manage":"Manage",
+      "chapter.active":"Notes",
+      "chapter.archive":"Archive",
+      "chapter.trash":"Trash",
+      "chapter.allFolders":"All folders",
+      "chapter.unfiled":"Unfiled",
+      "chapter.move":"Move to folder",
+      "chapter.archiveAction":"Archive",
+      "chapter.unarchive":"Unarchive",
+      "chapter.restore":"Restore",
+      "chapter.purge":"Delete permanently",
+      "chapter.emptyTrash":"Empty trash",
+      "chapter.copy":"Copy current note",
+      "chapter.use":"Use",
+      "chapter.empty":"Nothing here yet",
+      "chapter.deleteFolder":"Delete this folder? Notes will become unfiled.",
+      "chapter.deleteTemplate":"Delete this template? Existing notes are kept.",
+      "chapter.emptyConfirm":"Permanently delete every note in trash? This cannot be undone.",
+      "chapter.purgeConfirm":"Permanently delete this note? This cannot be undone.",
+      "chapter.saveFirst":"Save your edits before continuing.",
+      "chapter.duplicate":"This name already exists.",
+      "chapter.invalid":"Check the input.",
+      "chapter.notFound":"Item not found.",
+      "chapter.trashTitle":"Trash is empty",
+      "chapter.trashDesc":"Restore or permanently delete notes here.",
+      "chapter.archiveTitle":"No archived notes",
+      "chapter.archiveDesc":"Archived notes appear here.",
+      "chapter.folderTitle":"No matching notes",
+      "chapter.folderDesc":"Try changing the folder or filters.",
       'pin.label':'Pin note', 'pin.on':'Pin note', 'pin.off':'Unpin note',
       'pin.saving':'Updating pin…', 'pin.pinned':'Note pinned', 'pin.unpinned':'Note unpinned',
       'pin.error':'Could not confirm pin state. Save your note, then reload the page.',
@@ -567,7 +635,7 @@
     if (deleteDescription) {
       if (currentDeletionTitle === null) {
         const original = deleteDescription.textContent.trim();
-        const match = original.match(/^「([\s\S]*)」を削除します/);
+        const match = original.match(/^「([\s\S]*)」を(?:削除します|ゴミ箱に移動します)/);
         currentDeletionTitle = match ? match[1] : '';
       }
       if (currentDeletionTitle) deleteDescription.textContent = t('delete.description', {title:currentDeletionTitle});
@@ -711,7 +779,7 @@
       const empty = list.querySelector('.empty-list');
       if (empty) {
         const hasSearch = Boolean(document.querySelector('#note-search')?.defaultValue.trim());
-        const prefix = hasSearch ? 'nav.emptySearch' : list.dataset.tagId !== '0' ? 'tag.empty' : favoriteOnly ? 'favorite.empty' : 'nav.empty';
+        const prefix = hasSearch ? 'nav.emptySearch' : list.dataset.tagId !== '0' ? 'tag.empty' : list.dataset.folderId !== '0' ? 'chapter.folder' : favoriteOnly ? 'favorite.empty' : list.dataset.view === 'trash' ? 'chapter.trash' : list.dataset.view === 'archive' ? 'chapter.archive' : 'nav.empty';
         empty.querySelector('strong').textContent = t(`${prefix}Title`);
         empty.querySelector('span:last-child').textContent = t(`${prefix}Desc`);
       }
@@ -738,7 +806,7 @@
       const target = lookup.get(id);
       const remoteTarget = remote.find(row => row.dataset.unpNoteId === id);
       const stateField = kind === 'pin' ? 'pinned' : 'favorite';
-      if (!target || snapshot.dataset.favoriteOnly !== list.dataset.favoriteOnly || snapshot.dataset.tagId !== list.dataset.tagId ||
+      if (!target || snapshot.dataset.favoriteOnly !== list.dataset.favoriteOnly || snapshot.dataset.tagId !== list.dataset.tagId || snapshot.dataset.folderId !== list.dataset.folderId || snapshot.dataset.view !== list.dataset.view ||
           ids.size !== remote.length || remote.length !== local.length - Number(remove) ||
           remote.some(row => !lookup.has(row.dataset.unpNoteId) ||
             !['0','1'].includes(row.dataset.pinned) || !['0','1'].includes(row.dataset.favorite)) ||
@@ -791,7 +859,7 @@
       if (!form.matches('.unp-pin-form, .unp-favorite-form')) return;
       event.preventDefault();
       if (list.dataset.tagUncertain === 'true') {show('favorite.actionError');return;}
-      if (busy || uncertain || list.dataset.tagBusy === 'true') return;
+      if (busy || uncertain || list.dataset.tagBusy === 'true' || list.dataset.chapterBusy === 'true' || list.dataset.chapterUncertain === 'true') return;
       const row = form.closest('.unp-note-row');
       const id = row.dataset.unpNoteId;
       const kind = form.classList.contains('unp-favorite-form') ? 'favorite' : 'pin';
@@ -1011,7 +1079,7 @@
       if (!response.ok || new URL(response.url || url,location.href).origin !== location.origin) throw new Error('list refresh');
       const doc = new DOMParser().parseFromString(await response.text(),'text/html');
       const snapshot = $('.note-list',doc);
-      if (!snapshot || snapshot.dataset.tagId !== activeTag || snapshot.dataset.favoriteOnly !== list.dataset.favoriteOnly) throw new Error('list snapshot');
+      if (!snapshot || snapshot.dataset.tagId !== activeTag || snapshot.dataset.favoriteOnly !== list.dataset.favoriteOnly || snapshot.dataset.folderId !== list.dataset.folderId || snapshot.dataset.view !== list.dataset.view) throw new Error('list snapshot');
       const scroll = list.scrollTop;
       const nodes = [...snapshot.children].map(node=>document.importNode(node,true));
       for (const node of nodes) {
@@ -1026,7 +1094,7 @@
       $('.unp-list-heading .count').textContent = String(list.querySelectorAll('.unp-note-row').length);
       list.scrollTop = scroll;
       refreshFilter(activeTag);
-      for (const link of document.querySelectorAll('.unp-favorite-filter a')) {
+      for (const link of document.querySelectorAll('.unp-favorite-filter a,.unp-view-nav a')) {
         const href = new URL(link.href);
         if (activeTag === '0') href.searchParams.delete('tag'); else href.searchParams.set('tag',activeTag);
         if (noteId) href.searchParams.set('id',noteId);
@@ -1042,7 +1110,7 @@
       window.dispatchEvent(new Event('unp:tags-list-updated'));
     }
     async function run(action, refresh = true) {
-      if (busy || uncertain || list.getAttribute('aria-busy')==='true' || list.dataset.actionUncertain==='true') return;
+      if (busy || uncertain || list.getAttribute('aria-busy')==='true' || list.dataset.actionUncertain==='true' || list.dataset.chapterBusy==='true' || list.dataset.chapterUncertain==='true') return;
       show(); lock(true);
       const controller = new AbortController();
       const timeout = setTimeout(()=>controller.abort(),20000);
@@ -1065,7 +1133,7 @@
       } finally { clearTimeout(timeout); lock(false); }
     }
     async function open(next, button) {
-      if (list.getAttribute('aria-busy')==='true' || list.dataset.actionUncertain==='true') return;
+      if (list.getAttribute('aria-busy')==='true' || list.dataset.actionUncertain==='true' || list.dataset.chapterBusy==='true' || list.dataset.chapterUncertain==='true') return;
       opener = button;
       if (!dialog.open) dialog.showModal();
       switchMode(next);
@@ -1123,4 +1191,72 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initTags,{once:true});
   else initTags();
+})();
+
+/* UNP_CHAPTER10_V1 — folder and template dialogs, safe lifecycle mutations */
+(() => {
+  'use strict';
+  function initChapter() {
+    const $ = (s,root=document) => root.querySelector(s);
+    const list = $('.note-list'), dialog = $('#unp-organize-dialog');
+    if (!list || !dialog) return;
+    const filter = $('#unp-folder-filter'), editor = $('#unp-note-organize');
+    const noteId = editor?.dataset.noteId || '';
+    const folderForm = $('#unp-folder-form'), templateForm = $('#unp-template-form');
+    const forms = {folders:folderForm,templates:templateForm};
+    const catalogs = {folders:$('#unp-folder-catalog'),templates:$('#unp-template-catalog')};
+    const t = key => window.UNPSettings.translate(key);
+    let state = {folders:[],templates:[],note:null}, busy=false, uncertain=false, opener=null, tab='folders';
+    const editing = {folders:null,templates:null};
+    const status = $('#unp-organize-status'), outside = $('#unp-chapter-status');
+    let errorKey='';
+    const dirty = () => {const s=$('#save-status');return !!s && s.dataset.state!=='saved';};
+    const otherBusy=()=>list.getAttribute('aria-busy')==='true'||list.dataset.tagBusy==='true';
+    function show(key='') {errorKey=key;status.textContent=key?t(key):'';if(outside)outside.textContent=dialog.open?'':status.textContent;}
+    function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+    function button(key,action,id,danger=false){const b=element('button',danger?'unp-organize-danger':'',t(key));b.type='button';b.dataset.action=action;b.dataset.id=id;return b;}
+    function reset(kind){editing[kind]=null;const f=forms[kind];f.reset();const b=$('[type=submit]',f);b.dataset.unpI18n='chapter.add';b.textContent=t('chapter.add');$('[data-organize-reset]',f).hidden=true;}
+    function edit(kind,item){const f=forms[kind];editing[kind]=item.id;f.elements.name.value=item.name;if(kind==='templates'){f.elements.title.value=item.title;f.elements.content.value=item.content;}const b=$('[type=submit]',f);b.dataset.unpI18n='tag.save';b.textContent=t('tag.save');$('[data-organize-reset]',f).hidden=false;f.elements.name.focus();}
+    function setTab(kind){tab=kind;for(const b of dialog.querySelectorAll('[data-organize-tab]'))b.setAttribute('aria-pressed',String(b.dataset.organizeTab===kind));$('#unp-folder-panel').hidden=kind!=='folders';$('#unp-template-panel').hidden=kind!=='templates';}
+    function render(){for(const kind of ['folders','templates']){const nodes=state[kind].map(item=>{const row=element('div','unp-organize-row');const name=element('strong','',item.name);name.title=item.name;row.append(name);if(kind==='templates')row.append(button('chapter.use','use',item.id));row.append(button('tag.edit','edit',item.id),button('tag.delete','delete',item.id,true));return row;});catalogs[kind].replaceChildren(...nodes);if(!nodes.length)catalogs[kind].append(element('p','unp-tag-empty',t('chapter.empty')));}show(errorKey);}
+    function setBusy(value){busy=value;if(value)list.dataset.chapterBusy='true';else delete list.dataset.chapterBusy;dialog.setAttribute('aria-busy',String(value));for(const b of dialog.querySelectorAll('button,input,textarea'))b.disabled=value||(uncertain&&b.id!=='unp-organize-close');if(!value&&!uncertain)$('#unp-copy-template').disabled=!$('#note-title');}
+    async function json(url,options={}){const r=await fetch(url,{credentials:'same-origin',cache:'no-store',...options});const data=await r.json();if(!r.ok||!data.ok){const e=new Error(data.error||'database');e.rejected=[400,404,409].includes(r.status);throw e;}return data;}
+    const post=(url,body,signal)=>json(url,{method:'POST',body,signal});
+    async function load(signal){const url=new URL(dialog.dataset.stateUrl,location.href);if(noteId)url.searchParams.set('note_id',noteId);state=await json(url,{signal});if(!Array.isArray(state.folders)||!Array.isArray(state.templates))throw new Error('bad state');}
+    function urlFor(kind,action,id){return dialog.dataset[`${kind}${action}`].replace('/0/',`/${encodeURIComponent(id)}/`);}
+    async function refresh(signal){
+      const url=new URL(location.href);url.hash='';const active=list.dataset.folderId||'0';
+      const folder=active==='-1'||state.folders.some(f=>String(f.id)===active)?active:'0';
+      url.searchParams.set('folder',folder);if(noteId)url.searchParams.set('id',noteId);
+      const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal});if(!response.ok)throw new Error('refresh');
+      const doc=new DOMParser().parseFromString(await response.text(),'text/html');const snap=$('.note-list',doc);
+      if(!snap||snap.dataset.folderId!==folder||snap.dataset.view!==list.dataset.view||snap.dataset.tagId!==list.dataset.tagId||snap.dataset.favoriteOnly!==list.dataset.favoriteOnly)throw new Error('snapshot');
+      const scroll=list.scrollTop;const nodes=[...snap.children].map(n=>document.importNode(n,true));
+      for(const n of nodes){const a=$('.note-card',n);if(!a)continue;const active=n.dataset.unpNoteId===noteId;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+      list.replaceChildren(...nodes);list.dataset.folderId=folder;list.scrollTop=scroll;$('.unp-list-heading .count').textContent=String(list.querySelectorAll('.unp-note-row').length);
+      const newFilter=$('#unp-folder-filter',doc);filter.replaceChildren(...[...newFilter.children].map(n=>document.importNode(n,true)));filter.value=folder;filter.dataset.applied=folder;for(const o of filter.querySelectorAll('[data-unp-i18n]'))o.textContent=t(o.dataset.unpI18n);const createFolder=$('form.dialog-form input[name=folder_id]');if(createFolder)createFolder.value=Number(folder)>0?folder:'0';
+      const move=$('#unp-note-folder');if(move&&state.note){const zero=element('option','',t('chapter.unfiled'));zero.value='0';zero.dataset.unpI18n='chapter.unfiled';move.replaceChildren(zero,...state.folders.map(f=>{const n=element('option','',f.name);n.value=f.id;return n;}));move.value=String(state.note.folder_id||0);move.dataset.applied=move.value;}
+      for(const a of document.querySelectorAll('.unp-favorite-filter a,.unp-view-nav a')){const u=new URL(a.href);u.searchParams.set('folder',folder);a.href=u;}
+      if((new URL(location.href).searchParams.get('folder')||'0')!==folder)history.replaceState(history.state,'',url);
+      window.UNPFormatDates?.(list);window.dispatchEvent(new Event('unp:tags-list-updated'));
+    }
+    async function run(action,refreshList=false){if(busy||uncertain||otherBusy()||list.dataset.tagUncertain==='true'||list.dataset.actionUncertain==='true')return;show();setBusy(true);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const result=await action?.(controller.signal);if(result?.navigate){location.assign(result.navigate);return;}await load(controller.signal);if(refreshList)await refresh(controller.signal);render();}catch(e){if(e.rejected){show(e.message==='duplicate'?'chapter.duplicate':e.message==='invalid'?'chapter.invalid':'chapter.notFound');}else{console.warn('Chapter 10 state uncertain',e);uncertain=true;list.dataset.chapterUncertain='true';show('tag.error.uncertain');}}finally{clearTimeout(timer);setBusy(false);}}
+    for(const b of document.querySelectorAll('[data-open-organize]'))b.addEventListener('click',()=>{if(busy||otherBusy()||dialog.open)return;opener=b;setTab(b.dataset.openOrganize);dialog.showModal();if(!uncertain){reset('folders');reset('templates');void run(null);}else show('tag.error.uncertain');});
+    $('#unp-organize-close').addEventListener('click',()=>{if(!busy)dialog.close();});dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{opener?.focus();show(errorKey);});
+    for(const b of dialog.querySelectorAll('[data-organize-tab]'))b.addEventListener('click',()=>setTab(b.dataset.organizeTab));
+    for(const kind of ['folders','templates']){
+      const form=forms[kind];$('[data-organize-reset]',form).addEventListener('click',()=>reset(kind));
+      form.addEventListener('submit',e=>{e.preventDefault();const body=new FormData(form);const endpoint=editing[kind]===null?dialog.dataset[`${kind}Create`]:urlFor(kind,'Update',editing[kind]);void run(async signal=>{await post(endpoint,body,signal);reset(kind);},kind==='folders');});
+      catalogs[kind].addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy||uncertain)return;const item=state[kind].find(x=>String(x.id)===b.dataset.id);if(!item)return;if(b.dataset.action==='edit'){edit(kind,item);return;}if(b.dataset.action==='delete'){if(!confirm(t(kind==='folders'?'chapter.deleteFolder':'chapter.deleteTemplate')))return;void run(async signal=>{await post(urlFor(kind,'Delete',item.id),new FormData(),signal);reset(kind);},kind==='folders');}if(b.dataset.action==='use'){if(dirty()){show('chapter.saveFirst');return;}const body=new FormData();if(Number(list.dataset.folderId)>0)body.set('folder_id',list.dataset.folderId);void run(async signal=>{const result=await post(urlFor(kind,'Use',item.id),body,signal);return {navigate:result.url};});}});
+    }
+    $('#unp-copy-template').addEventListener('click',()=>{if(!$('#note-title'))return;templateForm.elements.title.value=$('#note-title').value;templateForm.elements.content.value=$('#note-content').value;if(!templateForm.elements.name.value)templateForm.elements.name.value=$('#note-title').value.slice(0,60);});
+    filter.dataset.applied=filter.value;filter.addEventListener('change',()=>{if(busy||otherBusy()){filter.value=filter.dataset.applied;return;}$('#note-search-form').requestSubmit();});
+    const move=$('#unp-note-folder');if(move){move.dataset.applied=move.value;move.addEventListener('change',()=>{if(busy||otherBusy()||uncertain){move.value=move.dataset.applied;return;}const body=new FormData();body.set('folder_id',move.value);void run(signal=>post(move.dataset.url,body,signal),true).finally(()=>{move.value=move.dataset.applied;});});}
+    for(const b of document.querySelectorAll('[data-chapter-action]'))b.addEventListener('click',()=>{if(busy||otherBusy()||uncertain)return;if(dirty()){show('chapter.saveFirst');return;}const action=b.dataset.chapterAction;if(['purge','empty'].includes(action)&&!confirm(t(action==='empty'?'chapter.emptyConfirm':'chapter.purgeConfirm')))return;const body=new FormData();if(action==='archive')body.set('is_archived',b.dataset.value);if(['purge','empty'].includes(action))body.set('confirm','1');void run(async signal=>{await post(b.dataset.url,body,signal);return {navigate:b.dataset.next};});});
+    document.querySelector('#note-search-form')?.addEventListener('submit',e=>{if(busy||otherBusy())e.preventDefault();});
+    document.querySelector('.sidebar-content')?.addEventListener('click',e=>{if(busy&&e.target.closest('a'))e.preventDefault();});
+    document.querySelector('.delete-dialog-actions')?.addEventListener('submit',e=>{if(dirty()||busy||otherBusy()){e.preventDefault();alert(t('chapter.saveFirst'));}});
+    window.addEventListener('unp:preferenceschange',()=>{if(dialog.open)render();else show(errorKey);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initChapter,{once:true});else initChapter();
 })();

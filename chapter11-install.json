@@ -1,0 +1,30 @@
+{
+  "version": "11.0",
+  "source_commit": "f20524876f8e0a56bb55f06575d4265e3b0f08a9",
+  "files": {
+    "README.md": "a3e895c5e17318b2c6cffeab4fcc356c63f086680049823be0f0ca3115f48053",
+    "app.py": "8a2d5e7209b2f8e79923bdb55233c7ccd00aed2c31cef21a272f6726ba4aa13f",
+    "migrations/005_chapter11.py": "164a720fe5f79e648221ef26b0fea76101cfd2afa53e971142e4cf38b1aa57d0",
+    "static/images/banner.webp": "f7ca40c661cd864c1dc667ec863a3340da40037461127913fd766f99a0e3685f",
+    "static/images/favicon.png": "d41960b32290091d1441308effdc8cc918eb80d3cc0263890e9fa28bad73549a",
+    "static/images/icon.webp": "dd7c6d4a3371ecb804f7425c720c228359236f87eeafb91c8f8e761016dced3d",
+    "static/images/logo.webp": "df38a7f91525afb52b56c9ad3f7a8a4861761404a00fd35fe8f3ea1414540f53",
+    "static/workspace/design.css": "4693643953cd577ad7004a66d6b7bcba60f764310488c1a381bbc48ec4adb56c",
+    "static/workspace/main.js": "65e8c3c5330cfb7c1de6782ee5f0c0f80766184f60f3699a6da30dfe5a7b1c09",
+    "static/workspace/notes.js": "5ef745e2d3e6387803bce79439da984e15c932d8841e25cb8cba5dce30666eb6",
+    "static/workspace/shared.js": "785cc9aedd84e16d01457bdebcc2dd353f12cddc2ef3f83b99b8a1375c794873",
+    "static/workspace/tools.js": "c5988944d9aca78e058e819e82f573268948627bf0015f01b8203bcec9273fe4",
+    "templates/workspace.html": "bd81fae2c81d2b8f80d2dbbab32fb564ddf2597d8ebf734dcc9f1a272e876932",
+    "tests/test_chapter11.py": "bc7871a81f73e6376c2502dc7a825a90a7620f5d18bd6ba6406b7e9600b21147",
+    "unp/__init__.py": "303fa71d80be9c87ba5e700dfdf09fbe83095361c8157956d4e3866a23e7e43a",
+    "unp/core.py": "e5009abdd30078e13978a5efc2a022f2576a726ec4a16c92c1196bc390563062",
+    "unp/db.py": "6cb5fc7be65aeac0c16f930de76f77a65271cc57847db8ee9f8c39a922836d04",
+    "unp/notes.py": "0481a11c1ce2f726a4fab256f3b1aa116e35588c06258d6b6fd4e20720d83853",
+    "unp/organize.py": "ec9193bab6dc560e56cdb2a46af3d2f9ec4536287fa2cc1858a3a91f5461ff6e",
+    "unp/query.py": "14c21897b3a56bd9cf779bef130a548b561bbea2fa9bb534979d3c757d436b75",
+    "unp/tags.py": "757116aca5ade92fcc7b5ae435bc8c58f37b68d6e616173c7a700dbb6062fe1f",
+    "unp/tools.py": "cb62966d42b3cdb9614bd024c3741153653b64c964c7d24cd57f6c42e81e6f18",
+    "unp/workspace.py": "2ddfbee056cbbb1ba86a3816bd3841451110ad50b952541a7e4f761f610c5d1b"
+  },
+  "backup": ".refactor-backups/before-chapter11-20261130-032134-645636"
+}

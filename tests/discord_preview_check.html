@@ -1,5 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>Discord Markdown verification</title><h1>Discord Markdown verification</h1><pre id="report"></pre><div id="preview"></div><script type="module">
 import {renderDiscordMarkdown,formatDiscordTime,DISCORD_STYLES,PREVIEW_LIMIT} from '../static/workspace/discord-markdown.js';
+import {parseAnsi,encodeAnsi,ansiBlock,contrastRatio} from '../static/workspace/discord-ansi.js';
 const p=document.querySelector('#preview'),report=document.querySelector('#report');let pass=0,fail=0;
 const test=(name,fn)=>{try{if(!fn())throw new Error('assertion');report.textContent+=`PASS ${name}\n`;pass++;}catch(e){report.textContent+=`FAIL ${name}: ${e.message}\n`;fail++;}};
 const render=s=>{renderDiscordMarkdown(p,s);return p;};const q=s=>p.querySelector(s);const text=(sel,value)=>q(sel)?.textContent===value;
@@ -18,5 +19,11 @@ test('mentions, commands, navigation and emojis',()=>{render('<@123> <@!123> <@&
 test('HTML and dangerous schemes are inert',()=>{render('<img src=x onerror=alert(1)> <script>alert(1)<\/script> [x](javascript:alert(1)) [x](data:text/html,bad)');return !q('img,script,a')&&p.textContent.includes('<script>');});
 test('escaped syntax',()=>{render('\\*\\*literal\\*\\* \\# text');return !q('strong')&&p.textContent.includes('**literal**');});
 test('preview bound',()=>{render('x'.repeat(PREVIEW_LIMIT+10));return p.textContent.length===PREVIEW_LIMIT;});
+test('ANSI roundtrip and actual ESC',()=>{const raw=encodeAnsi([{text:'赤',fg:31,bg:40,bold:true,underline:true},{text:'白',fg:37,bg:0}]);const segments=parseAnsi(raw);return raw.includes('\x1b[')&&segments.length===2&&segments[0].fg===31&&segments[0].bg===40&&segments[0].bold&&segments[0].underline&&segments[1].fg===37&&!segments[1].bold&&segments[1].bg===0;});
+test('ANSI SGR partial reset and unsupported sequence',()=>{const a=parseAnsi('\x1b[1;4;32;45mA\x1b[22;24;39;49mB\x1b[38;2;31;44;37mC\x1b[2JD');return a[0].fg===32&&a[0].bg===45&&a[0].bold&&a[0].underline&&a.slice(1).every(x=>!x.bold&&!x.underline&&!x.fg&&!x.bg)&&a.map(x=>x.text).join('')==='ABCD';});
+test('ANSI code rendering and XSS safe',()=>{render(ansiBlock([{text:'<img src=x onerror=alert(1)>',fg:37,bg:40,bold:true,underline:true}]));return !!q('.dc-ansi .ansi-fg-37.ansi-bg-40.ansi-bold.ansi-underlined')&&!q('img')&&q('.dc-ansi').textContent.includes('<img');});
+test('ANSI does not change standard fenced or inline Markdown',()=>{render('`-# not small`\n```text\n-# literal\n```\n-# yes');return text('.dc-subtext','yes')&&text('.dc-inline-code','-# not small')&&!q('.dc-ansi');});
+test('ANSI invalid fence and limit',()=>{let a=false,b=false;try{ansiBlock([{text:'```'}]);}catch{a=true;}try{ansiBlock([{text:'x'.repeat(20000)}]);}catch{b=true;}return a&&b;});
+test('contrast math',()=>contrastRatio('#ffffff','#000000')===21&&contrastRatio('#ffffff','#ffffff')===1);
 report.textContent+=`\n${pass} passed, ${fail} failed`;document.body.dataset.result=fail?'fail':'pass';
 </script></html>

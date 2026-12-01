@@ -43,8 +43,30 @@ def retention():
 def index():
     data=state()
     data['account_id']=getattr(g,'account',{}).get('id',0)
-    return render_template('workspace.html', state=data, selected=next((n for n in data['notes'] if n['id']==data['selected_id']),None))
+    return render_template('workspace.html', state=data, selected=next((n for n in data['notes'] if n['id']==data['selected_id']),None), account_name=getattr(g,'account',{}).get('username',''))
 
 @app.get('/api/workspace')
 def workspace_api():
     response=jsonify(ok=True,**state()); response.headers['Cache-Control']='no-store'; return response
+
+
+@app.get('/api/home')
+def home_api():
+    """Small, authenticated dashboard; only metadata, never note bodies."""
+    from datetime import date
+    day = request.args.get('day', date.today().isoformat())
+    try:
+        day = date.fromisoformat(day).isoformat()
+    except (TypeError, ValueError):
+        return jsonify(ok=False,error='invalid_date'),400
+    with closing(connect_db()) as c:
+        c.row_factory=sqlite3.Row
+        c.execute('BEGIN')
+        recent=[dict(r) for r in c.execute('SELECT id,title,updated_at,is_pinned FROM notes WHERE deleted_at IS NULL AND is_archived=0 ORDER BY updated_at DESC,id DESC LIMIT 5')]
+        note_count=c.execute('SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL AND is_archived=0').fetchone()[0]
+        tasks=[dict(r) for r in c.execute('SELECT id,title,due_date FROM tasks WHERE completed=0 ORDER BY due_date IS NULL,due_date,id DESC LIMIT 5')]
+        task_count=c.execute('SELECT COUNT(*) FROM tasks WHERE completed=0').fetchone()[0]
+        events=[dict(r) for r in c.execute('SELECT id,title,event_time FROM calendar_events WHERE event_date=? ORDER BY event_time,id LIMIT 5',(day,))]
+    response=jsonify(ok=True,recent=recent,note_count=note_count,tasks=tasks,task_count=task_count,events=events,day=day)
+    response.headers['Cache-Control']='no-store, private'
+    return response

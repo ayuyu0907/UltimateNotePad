@@ -9,19 +9,21 @@
 <script type="module" src="{{ url_for('static',filename='workspace/main.js') }}"></script>
 </head>
 <body>
-<a class="skip" href="#main-content" data-i18n="skip">編集エリアへ</a>
+<a class="skip" href="#home-screen" data-i18n="skip">編集エリアへ</a>
 <div class="shell" id="shell">
   <aside class="rail" aria-label="アプリ">
-    <button class="brand" id="about-open" type="button" aria-label="UltimateNotePad" title="UltimateNotePad"><img src="{{ url_for('static',filename='images/icon.webp') }}" alt="" width="38" height="38"><span>Ultimate<span>NotePad</span></span></button>
+    <button class="brand" id="home-open" type="button" data-screen="home" data-label="home" aria-label="ホーム" title="ホーム"><img src="{{ url_for('static',filename='images/icon.webp') }}" alt="" width="38" height="38"><span>Ultimate<span>NotePad</span></span></button>
     <nav class="app-nav" aria-label="機能">
-      <button data-screen="notes" aria-current="page"><span data-icon="notes"></span><span data-i18n="notes">メモ</span></button>
+      <button data-screen="home" aria-current="page"><span data-icon="home"></span><span data-i18n="home">ホーム</span></button>
+      <button data-screen="notes"><span data-icon="notes"></span><span data-i18n="notes">メモ</span></button>
       <button data-screen="tasks"><span data-icon="tasks"></span><span data-i18n="tasks">タスク</span></button>
       <button data-screen="calendar"><span data-icon="calendar"></span><span data-i18n="calendar">カレンダー</span></button>
       <button data-screen="tools"><span data-icon="tools"></span><span data-i18n="tools">便利ツール</span></button>
     </nav>
-    <div class="rail-bottom"><button id="account-open" title="アカウント"><span data-icon="account"></span><span data-i18n="account">アカウント</span></button><button id="settings-open"><span data-icon="settings"></span><span data-i18n="settings">設定</span></button><small>WORKSPACE 12</small></div>
+    <div class="rail-bottom"><button id="account-open" type="button" title="アカウント" aria-expanded="false" aria-controls="account-menu" data-label="account"><span data-icon="account"></span><span data-i18n="account">アカウント</span></button><button id="settings-open"><span data-icon="settings"></span><span data-i18n="settings">設定</span></button><small>WORKSPACE 12</small></div>
   </aside>
-  <section class="notes-layout" id="notes-screen">
+  <main class="home-screen" id="home-screen" tabindex="-1"><p class="muted" data-i18n="loading">読み込み中…</p></main>
+  <section class="notes-layout" id="notes-screen" hidden>
     <aside class="library" aria-label="メモ一覧">
       <header class="library-header"><div><p class="eyebrow" data-i18n="workspace">ワークスペース</p><h1 data-i18n="notes">メモ</h1></div><button class="primary icon" id="new-note" type="button" title="新しいメモ" aria-label="新しいメモ" data-label="newNote"><span data-icon="plus"></span></button></header>
       <form id="search-form" class="search" role="search"><span data-icon="search"></span><input name="q" id="search" type="search" placeholder="メモを検索" data-placeholder="search" aria-label="メモを検索" data-label="search" value="{{ state.filters.q }}"><button type="submit" title="検索" aria-label="検索" data-label="search" class="icon"><span data-icon="arrow"></span></button></form>
@@ -37,7 +39,7 @@
       </details>
       <div class="list-heading"><span id="list-count" aria-live="polite">{{ state.total }} 件</span><button id="empty-trash" class="danger subtle" hidden data-i18n="emptyTrash">空にする</button><select id="sort" aria-label="並べ替え" data-label="sort"><option value="new" data-i18n="newest">新しい順</option><option value="old" data-i18n="oldest">古い順</option><option value="title" data-i18n="titleOrder">タイトル順</option></select></div>
       <div id="note-list" class="note-list" aria-label="メモ">
-        {% for n in state.notes %}<div class="unp-note-row" data-unp-note-id="{{ n.id }}"><a class="note-row" href="{{ url_for('index',id=n.id,view=state.filters.view,q=state.filters.q,sort=state.filters.sort,favorite=state.filters.favorite,tag=state.filters.tag,folder=state.filters.folder) }}"><span class="row-number">{{ n.number }}</span><span class="row-body"><strong>{{ n.title }}</strong><small>{{ n.content[:80] }}</small><span class="chips">{% for tag in n.tags %}<span class="chip">{{ tag.name }}</span>{% endfor %}</span></span></a></div>{% else %}<p class="empty" data-i18n="noNotes">メモがありません</p>{% endfor %}
+        {% for n in state.notes %}<div class="unp-note-row" data-unp-note-id="{{ n.id }}"><button type="button" class="note-row" data-note-id="{{ n.id }}"><span class="row-number">{{ n.number }}</span><span class="row-body"><strong>{{ n.title }}</strong><small>{{ n.content[:80] }}</small><span class="chips">{% for tag in n.tags %}<span class="chip">{{ tag.name }}</span>{% endfor %}</span></span></button></div>{% else %}<p class="empty" data-i18n="noNotes">メモがありません</p>{% endfor %}
       </div>
       <footer class="pagination"><button id="prev-page" class="icon" data-label="previous" aria-label="前のページ"><span data-icon="left"></span></button><span id="page-label">{{ state.page }} / {{ state.pages }}</span><button id="next-page" class="icon" data-label="next" aria-label="次のページ"><span data-icon="right"></span></button></footer>
     </aside>
@@ -55,7 +57,12 @@
 <dialog id="form-dialog" aria-labelledby="form-heading"><div class="dialog-head"><h2 id="form-heading"></h2><button type="button" data-close class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button></div><form id="modal-form" class="dialog-body"></form></dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-heading"><div class="dialog-head"><h2 id="settings-heading" data-i18n="settings">設定</h2><button type="button" data-close class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button></div><div class="dialog-body settings-body"><label><span data-i18n="theme">テーマ</span><select id="theme"><option value="system" data-i18n="system">システム</option><option value="light" data-i18n="light">ライト</option><option value="dark" data-i18n="dark">ダーク</option></select></label><label><span data-i18n="language">言語</span><select id="language"><option value="ja">日本語</option><option value="en">English</option></select></label><label class="check"><input id="autosave" type="checkbox"><span data-i18n="autosave">自動保存</span></label><label class="check"><input id="compact" type="checkbox"><span data-i18n="compact">コンパクト表示</span></label><div class="settings-actions"><button id="settings-export" data-i18n="export">設定を出力</button><button id="settings-import" data-i18n="import">設定を読込</button><input type="file" id="settings-file" accept="application/json,.json" hidden><button id="settings-reset" data-i18n="reset">初期化</button></div><p class="muted" data-i18n="localSettings">設定はこのブラウザに保存されます。</p><button id="settings-about" type="button" data-i18n="about">アプリについて</button></div></dialog>
 <dialog id="about-dialog" aria-labelledby="about-heading"><div class="dialog-head"><h2 id="about-heading">UltimateNotePad</h2><button type="button" data-close class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button></div><div class="dialog-body about"><img src="{{ url_for('static',filename='images/banner.webp') }}" loading="lazy" alt="UltimateNotePad ブランドバナー" width="1800" height="635"><div class="about-brand"><img src="{{ url_for('static',filename='images/logo.webp') }}" loading="lazy" alt="UltimateNotePad" width="100" height="100"><div><p class="eyebrow">WORKSPACE 12 · WORKSPACE</p><strong>UltimateNotePad</strong></div></div><h3 data-i18n="aboutTitle">書く・まとめる・管理する。</h3><p data-i18n="aboutBody">メモ、タスク、カレンダー、便利ツールをひとつに。バナーには将来構想（チーム共有、ファイル添付、同期）も含まれます。これらは現在未実装です。</p><a href="https://github.com/ayuyu0907/UltimateNotePad" target="_blank" rel="noopener noreferrer">GitHub</a></div></dialog>
-<dialog id="account-dialog" aria-labelledby="account-heading"><div class="dialog-head"><h2 id="account-heading" data-i18n="account">アカウント</h2><button type="button" data-close class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button></div><div class="dialog-body" id="account-body"></div></dialog>
+<section id="account-menu" class="account-menu" aria-labelledby="account-heading" hidden>
+  <header class="account-menu-head"><div><small data-i18n="account" class="muted">アカウント</small><strong id="account-heading">{{ account_name|default('') }}</strong></div><button type="button" id="account-close" class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button></header>
+  <a class="account-action" href="/api/account/export" data-i18n="dataExport">自分のデータをJSONで出力</a>
+  <details id="account-password"><summary data-i18n="changePassword">パスワード変更</summary><form id="account-password-form" class="account-password-form"><label><span data-i18n="currentPassword">現在のパスワード</span><input name="current" type="password" autocomplete="current-password" required maxlength="256"></label><label><span data-i18n="newPassword">新しいパスワード（12文字以上）</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label><button type="submit" class="primary" data-i18n="save">保存</button><p class="inline-error" id="account-error" role="alert" hidden></p></form></details>
+  <button type="button" class="account-action danger" id="account-logout"><span data-icon="logout"></span><span data-i18n="logout">ログアウト</span></button>
+</section>
 <div id="error-region" role="alert" class="error-toast" hidden><span id="error-text"></span><button id="error-close" class="icon" aria-label="閉じる" data-label="close"><span data-icon="close"></span></button></div>
 <noscript><p class="no-js">JavaScriptを有効にしてください。</p></noscript>
 </body></html>

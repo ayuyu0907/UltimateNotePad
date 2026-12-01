@@ -1,0 +1,22 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>Discord Markdown verification</title><h1>Discord Markdown verification</h1><pre id="report"></pre><div id="preview"></div><script type="module">
+import {renderDiscordMarkdown,formatDiscordTime,DISCORD_STYLES,PREVIEW_LIMIT} from '../static/workspace/discord-markdown.js';
+const p=document.querySelector('#preview'),report=document.querySelector('#report');let pass=0,fail=0;
+const test=(name,fn)=>{try{if(!fn())throw new Error('assertion');report.textContent+=`PASS ${name}\n`;pass++;}catch(e){report.textContent+=`FAIL ${name}: ${e.message}\n`;fail++;}};
+const render=s=>{renderDiscordMarkdown(p,s);return p;};const q=s=>p.querySelector(s);const text=(sel,value)=>q(sel)?.textContent===value;
+test('bold, italics, underline, strike',()=>{render('**b** *i* _i2_ __u__ ~~s~~');return text('strong','b')&&text('em','i')&&p.querySelectorAll('em').length===2&&text('u','u')&&text('del','s');});
+test('official combined formats',()=>{render('***a*** __*b*__ __**c**__ __***d***__');return text('strong em','a')&&text('u em','b')&&text('u strong','c')&&text('u strong em','d');});
+test('headings, subtext, spacing',()=>{render('# H1\n## H2\n### H3\n-# sub\n#no\n#### literal');return text('h1','H1')&&text('h2','H2')&&text('h3','H3')&&text('.dc-subtext','sub')&&p.textContent.includes('#### literal')&&p.textContent.includes('#no');});
+test('masked and ordinary links',()=>{render('[Discord](https://discord.com) https://example.org <https://example.com>');return p.querySelectorAll('a').length===3&&q('a').rel.includes('noopener')&&q('a').textContent==='Discord';});
+test('nested list and ordered start',()=>{render('- One\n  * Child\n- Two\n\n3. Third\n4. Fourth');return text('ul li ul li','Child')&&p.querySelector('ol').start===3&&p.querySelectorAll('ol li').length===2;});
+test('one-line and multiline quote',()=>{render('> one\n> two\nnormal\n>>> rest\nline');return p.querySelectorAll('blockquote').length===2&&p.querySelectorAll('blockquote')[1].textContent==='restline';});
+test('inline and fenced code remain literal',()=>{render('`**a**`\n```js\n||secret|| <img src=x>\n```');return text('.dc-inline-code','**a**')&&text('.dc-codeblock code','||secret|| <img src=x>')&&!q('.dc-spoiler')&&!q('img');});
+test('spoiler reveal and hide',()=>{render('||**secret**||');const b=q('button'),body=q('.dc-spoiler-body');if(!body.hidden)return false;b.click();if(body.hidden||!text('.dc-spoiler-body strong','secret'))return false;b.click();return body.hidden;});
+test('diff colors',()=>{render('```diff\n+ add\n- remove\n```');return text('.dc-diff-add','+ add')&&text('.dc-diff-del','- remove');});
+test('all timestamp styles and default',()=>{render(DISCORD_STYLES.map(s=>`<t:1796083200:${s}>`).join(' ')+' <t:1796083200>');return p.querySelectorAll('time').length===10&&DISCORD_STYLES.every(s=>!!formatDiscordTime(1796083200,s));});
+test('timestamp timezone and invalid date',()=>formatDiscordTime(0,'t','en-GB','Asia/Tokyo')==='09:00'&&formatDiscordTime(0,'t','en-GB','UTC')==='00:00'&&formatDiscordTime(9999999999999999)===null);
+test('mentions, commands, navigation and emojis',()=>{render('<@123> <@!123> <@&123> <#123> <@$123> </foo bar:123> <id:linked-roles:123> <id:browse> <:wave:123> <a:wave:123> @everyone @here');return p.querySelectorAll('.dc-mention').length===10&&p.querySelectorAll('.dc-emoji').length===2&&!q('img');});
+test('HTML and dangerous schemes are inert',()=>{render('<img src=x onerror=alert(1)> <script>alert(1)<\/script> [x](javascript:alert(1)) [x](data:text/html,bad)');return !q('img,script,a')&&p.textContent.includes('<script>');});
+test('escaped syntax',()=>{render('\\*\\*literal\\*\\* \\# text');return !q('strong')&&p.textContent.includes('**literal**');});
+test('preview bound',()=>{render('x'.repeat(PREVIEW_LIMIT+10));return p.textContent.length===PREVIEW_LIMIT;});
+report.textContent+=`\n${pass} passed, ${fail} failed`;document.body.dataset.result=fail?'fail':'pass';
+</script></html>

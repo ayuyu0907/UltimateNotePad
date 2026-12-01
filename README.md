@@ -200,7 +200,7 @@ python3 -m unittest tests.test_accounts -v
 ## Workspace 12 — ワイド編集・認証・開発ユーティリティ
 
 - 編集用紙の最大幅を撤廃し、PC版サイドバーを220〜264pxに縮小。ピン/お気に入りは白い塗りつぶし＋青い背景でON、アウトラインでOFF。クリック直後に楽観的に表示更新し、一覧のページを保ったままサーバーで照合。本文DOMを差し替えないためカーソルと未保存内容を保持。
-- ツール追加（ブラウザ内のみ）：Unix秒/ミリ秒 ↔ JST、Discordタイムスタンプ7形式・Snowflake作成日時、Markdown編集/プレビュー、Discord Markdown近似表示、RAM上だけの一時メモ、JSON整形/圧縮、Base64/URL変換、SHA-256/512、UUID、ランダムパスワード、文字数/テキスト加工、色・コントラスト、文字列検索/置換。既存の電卓・単位変換・タイマー・ストップウォッチ・タスク・カレンダーを維持。単位変換にビット系（Mib/Mibit、Gib/Gibit等）と時間を追加。MiBはメビバイト、Mibはメビビット。
+- ツール追加（ブラウザ内のみ）：Unix秒/ミリ秒 ↔ JST、Discordタイムスタンプ9形式・Snowflake作成日時、Markdown編集/プレビュー、Discord Markdown近似表示、RAM上だけの一時メモ、JSON整形/圧縮、Base64/URL変換、SHA-256/512、UUID、ランダムパスワード、文字数/テキスト加工、色・コントラスト、文字列検索/置換。既存の電卓・単位変換・タイマー・ストップウォッチ・タスク・カレンダーを維持。単位変換にビット系（Mib/Mibit、Gib/Gibit等）と時間を追加。MiBはメビバイト、Mibはメビビット。
 - Markdownは見出し・リスト・引用・強調・コード・リンク・取り消し線等の安全な部分集合。Discordの下線・スポイラーに対応するが完全互換ではない。生HTML・外部画像は表示しない。JSONはJSの数値精度に従う。ローカルツール入力はサーバー送信・永続化しない。一時メモは再読込・ログアウトで消える。クリップボード・暗号APIにはHTTPS/localhostなどのセキュアコンテキストが必要。
 
 ### 初回認証設定（既存DBの所有者）
@@ -240,3 +240,14 @@ python3 -m unp.account_cli backup USERNAME --output /path/to/private-backup.db
 `tests/test_accounts.py` は隔離DBで所有者引継ぎ、別アカウント、ログイン、CSRF、認証なしアクセス、エクスポート、パスワード変更をテストします。旧学習テストは `tests/run_workspace_regressions.py` から一時プロジェクトにコピーして明示的なテストモードでのみ実行します。通常起動では認証を無効にできません。全ユーザーの30日ゴミ箱掃除は起動中1時間ごとと各ユーザーのアクセス時に実行し、手動では `flask --app app cleanup-trash` を利用できます。
 
 - 2026-11-30: Workspace 12、ワイド編集、インプレースのピン/星、便利ツール15種類、認証とアカウント別DB、JSONエクスポートを追加。
+
+## Discord Markdown 拡張（2026-12-01）
+
+- Discord専用レンダラー `static/workspace/discord-markdown.js` を追加。通常のMarkdownエディターは従来通り。
+- 公式ガイドの斜体・太字・下線・組み合わせ・取り消し線、H1〜H3、サブテキスト、マスクリンク、入れ子の箇条書きと番号リスト、インラインコード・フェンスコード、単一・複数行引用、スポイラーをローカル表示。コードの内容は装飾しない（diffの追加/削除色のみ簡易対応）。
+- 開発者リファレンスのユーザー/ロール/チャンネル/ゲームメンション、コマンド、カスタム絵文字、サーバーナビゲーションをプレースホルダー表示。通知、名前解決、絵文字画像、リンク埋め込み取得は実施しない。
+- タイムスタンプは `t T d D f F s S R` の9形式とスタイル省略に対応。JST・端末時間・UTCを選択可。相対時刻は30秒ごとに更新。Discordタイムスタンプ生成ツールも9形式。
+- 書式ボタン、サンプル、コピー、日時挿入、文字数表示。最大20,000文字のローカルプレビュー（送信上限ではない）。生HTMLはテキスト、リンクはHTTP(S)のみ。外部画像・埋め込みは取得しない。Discord実クライアントの内部パーサーと完全互換ではなく複雑な入れ子・ハイライト・ロケール書式に差があり得る。
+- テスト: `tests/discord_preview_check.html` をブラウザで開いて確認（JavaScriptモジュールのためHTTP配信またはファイルアクセスを許可した検証ブラウザが必要）。
+
+参照（2026-12-01確認）：[Discord Markdown 101](https://support.discord.com/hc/ja/articles/210298617)、[Discord API Reference — Message Formatting](https://docs.discord.com/developers/reference#message-formatting)。

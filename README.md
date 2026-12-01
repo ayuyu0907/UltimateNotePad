@@ -4,9 +4,9 @@
 
 **Your space to think. — 書く・まとめる・管理する。**
 
-Python / Flask / SQLite で開発する、メモと日常の便利ツールを統合した学習用 Web アプリケーションです。第10章のメモ管理と第11章の便利ツールを実装しています。
+Python / Flask / SQLite で開発する、メモと日常の便利ツールを統合した学習用 Web アプリケーションです。第10章のメモ管理、第11章の便利ツール、第12章の認証・ユーザー別データ管理を実装しています。
 
-> バナーはサービスの将来像を含むブランド素材です。ファイル添付、チーム共有、アカウント認証、クラウド同期、Android アプリは現時点では未実装です。
+> バナーはサービスの将来像を含むブランド素材です。ファイル添付、チーム共有、クラウド同期、Android アプリは現時点では未実装です。
 
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?logo=flask&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
 
@@ -27,7 +27,7 @@ Python / Flask / SQLite で開発する、メモと日常の便利ツールを�
 - 入力停止約1秒後の自動保存（OFF可）、手動保存、直列保存・一時的エラー最大3回試行、オンライン復帰時の再試行。保存失敗時は画面遷移を中断し、編集内容を維持。別画面で更新された場合はリビジョンによる競合検出。自動保存OFF時の移動は保存の確認。未保存時のページ離脱警告。
 - ライト/ダーク/システム、日英UI、コンパクト表示、設定JSONの入出力・初期化。既存 `unp.preferences.v1` を継続使用。
 - ネイティブダイアログ、フォーカス表示、`/` で検索、短い入場モーション・状態変化、`prefers-reduced-motion` 対応。ブランド素材はローカルWebP、外部CDN不要。
-- `/classic` は前のHTML/CSS/JSを残した診断用画面。第11章や30日表示・新しい競合制御は新UIが対象。旧UIに新機能を加える必要はない。
+- 旧UIはソースのみ保持し、通常アクセスは新UIにリダイレクトします（CSRF保護のため）。
 
 ### 便利ツール（第11章）
 
@@ -60,10 +60,11 @@ python3 migrations/002_add_is_favorite.py
 python3 migrations/003_add_tags.py
 python3 migrations/004_complete_chapter10.py
 python3 migrations/005_chapter11.py
+python3 -m unp.account_cli create-owner YOUR_USERNAME # 初回のみ（既存メモを引き継ぐ）
 python3 app.py
 ```
 
-既存リポジトリ・DBの場合は clone/venv 作成/初期化を繰り返す必要はありません。更新前にアプリを停止し、SQLiteのオンラインバックアップAPIでDBをバックアップしてからマイグレーションを実行してください。適用ZIPのインストーラーはこれを自動化します。005は再実行可能で、既存メモとIDを変更しません。
+既存リポジトリ・DBの場合は clone/venv 作成/初期化を繰り返す必要はありません。更新前にアプリを停止し、SQLiteのオンラインバックアップAPIでDBをバックアップしてからマイグレーションを実行してください。適用ZIPのインストーラーはこれを自動化します。005は再実行可能で、既存メモとIDを変更しません。Workspace 12の適用ではメモDBのスキーマ変更はありません。
 
 開発サーバーは `http://127.0.0.1:3000`。Codespacesではポート3000の転送先を開き、ポートは非公開にしてください。Windowsでは `py -m venv .venv`、`\.venv\Scripts\Activate.ps1`、`python` を使用できます。
 
@@ -81,18 +82,23 @@ UltimateNotePad/
 │   ├── tags.py                    # タグと多対多の関係
 │   ├── organize.py                # フォルダー・ライフサイクル・テンプレート
 │   ├── workspace.py               # SSR/一覧JSON
-│   └── tools.py                   # 第11章のAPI・計算ロジック
+│   ├── tools.py                   # 第11章のAPI・計算ロジック
+│   ├── accounts.py                # ユーザーDB・パスワード・セッション
+│   ├── auth.py                    # 認証・CSRF・データ出力
+│   └── account_cli.py             # 管理者用CLI
 ├── migrations/                    # 001〜005
 ├── templates/
 │   ├── workspace.html             # 新UIの構造と初期SSR
-│   └── index.html                 # 旧画面（診断用）
+│   ├── login.html                 # ログイン
+│   └── index.html                 # 旧画面（非公開）
 ├── static/
 │   ├── workspace/
 │   │   ├── design.css              # デザイントークンとレスポンシブ
 │   │   ├── main.js                 # ナビゲーション
 │   │   ├── shared.js               # API・DOM・設定・i18n・ダイアログ
 │   │   ├── notes.js                # メモキャッシュと保存
-│   │   └── tools.js                # 便利ツールUI
+│   │   ├── tools.js                # 便利ツールUI
+│   │   └── utilities.js            # ブラウザ内ツール
 │   ├── images/                     # 添付ブランド素材のWeb用変換
 │   ├── css/app.css                 # 旧UI
 │   └── js/{app,autosave}.js          # 旧UI
@@ -132,10 +138,10 @@ flask --app app cleanup-trash
 
 | Method | Path | 内容 |
 | --- | --- | --- |
-| GET | `/`, `/classic` | 新UI / 旧UI |
+| GET | `/`, `/classic` | ワークスペース（旧URLは新UIへリダイレクト） |
 | GET | `/api/workspace` | 15件の本文・タグ・フォルダー・選択ID・ページ情報 |
 | POST | `/notes/create`, `/notes/<id>/update`, `/notes/<id>/delete` | 作成、保存、ゴミ箱へ |
-| POST | `/notes/<id>/pin`, `/notes/<id>/favorite` | ピン反転 / お気に入り設定 |
+| POST | `/notes/<id>/pin`, `/notes/<id>/favorite` | ピン状態設定（新UI）または反転（旧互換） / お気に入り設定 |
 | GET | `/api/tags`, `/api/chapter10` | 旧UI用メタデータ |
 | POST | `/tags/create`, `/tags/<id>/update`, `/tags/<id>/delete` | タグ管理 |
 | POST | `/notes/<id>/tags/<tag_id>` | `assigned=0/1` |
@@ -158,23 +164,20 @@ flask --app app cleanup-trash
 個別モジュールを順番に実行（`pytest` 一括探索は旧学習テストが実DBを参照する可能性があるため禁止）。
 
 ```bash
-python3 -m tests.test_pin
-python3 -m unittest tests.test_favorite -v
-python3 -m unittest tests.test_tags -v
-python3 -m unittest tests.test_chapter10 -v
-python3 -m unittest tests.test_chapter11 -v
+python3 -m tests.run_workspace_regressions
+python3 -m unittest tests.test_accounts -v
 ```
 
 新しいテストは一時DBを作成。ページ境界・採番・30日境界・競合・再試行・計算・タスク・予定・変換・HTMLエスケープを検証します。旧 `test_routes.py` は GET テストですが、現在はリクエスト時に期限掃除を実行するため、インストーラーの一時DBなど隔離環境でのみ実行してください。旧 `test_installer.py`・`test_settings_core.js` は旧パッケージ依存です。
 
 ## 開発方針・既知の制約
 
-- 個人の学習/ローカル開発用途。認証・認可・CSRF保護・マルチユーザー分離は未実装。Flaskのdebugサーバーを一般公開しないこと。
+- 認証・セッション・CSRF保護・ユーザー別DBを実装。開発用Flaskサーバーはdebug無効で127.0.0.1:3000にバインド。HTTPS・プロキシ・運用監査・バックアップを整備するまでは一般公開しないこと。
 - Python・Flask・SQLiteを基盤とし、HTML/CSS/Vanilla JSを機能ごとに整理。外部JS CDNは使用しない。
 - GoogleChrome [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) のアクセシビリティ、モーション、ナビゲーション、キャッシュに関するガイドを参考にした。正式なアクセシビリティ適合認証ではない。
 - 表示番号は一覧内の順位でありメモ識別子ではない。新しい順は保存後の次回一覧取得で再ソートされる（編集中の移動を防ぐため）。
 - キャッシュは選択中の15件だけ。他画面での変更は次回取得または競合検出で反映。ブラウザ全閉鎖時のOS通知・バックグラウンド実行は保証しない。
-- タイマー状態と設定は端末/ブラウザ単位。ファイル添付、共有、端末同期、リッチテキスト、APKは今後の課題。
+- タイマー状態はアカウント別のブラウザ内保存、設定はブラウザ単位。ファイル添付、共有、端末同期、リッチテキスト、APKは今後の課題。
 - DB、バックアップ、`.env`、仮想環境、ZIPはGit管理対象外。追跡済みのファイルは `git rm --cached` 等で個別に追跡解除する。
 
 ## ロードマップ
@@ -182,7 +185,7 @@ python3 -m unittest tests.test_chapter11 -v
 - [x] 第9章 基本メモ・自動保存・検索
 - [x] 第10章 ピン留め・お気に入り・タグ・フォルダー・アーカイブ・ゴミ箱・テンプレート
 - [x] 第11章 電卓・ToDo・カレンダー・タイマー・ストップウォッチ・単位変換・ナビゲーション
-- [ ] 次章 認証・ユーザー別データ管理（設計は今後）
+- [x] 第12章 認証・ユーザー別データ管理・追加ユーティリティ（開発版）
 - [ ] 共通API・端末間同期・Android・ファイル添付・共有
 
 ## 更新履歴
@@ -192,3 +195,48 @@ python3 -m unittest tests.test_chapter11 -v
 - 2026-11-30: 第10章修復版、誤展開ファイルの退避。第11章統合・UI刷新・15件キャッシュ・30日期限・安定ID・モジュール化・ブランド画像・005マイグレーション。
 
 [GitHub — ayuyu0907/UltimateNotePad](https://github.com/ayuyu0907/UltimateNotePad)
+
+
+## Workspace 12 — ワイド編集・認証・開発ユーティリティ
+
+- 編集用紙の最大幅を撤廃し、PC版サイドバーを220〜264pxに縮小。ピン/お気に入りは白い塗りつぶし＋青い背景でON、アウトラインでOFF。クリック直後に楽観的に表示更新し、一覧のページを保ったままサーバーで照合。本文DOMを差し替えないためカーソルと未保存内容を保持。
+- ツール追加（ブラウザ内のみ）：Unix秒/ミリ秒 ↔ JST、Discordタイムスタンプ7形式・Snowflake作成日時、Markdown編集/プレビュー、Discord Markdown近似表示、RAM上だけの一時メモ、JSON整形/圧縮、Base64/URL変換、SHA-256/512、UUID、ランダムパスワード、文字数/テキスト加工、色・コントラスト、文字列検索/置換。既存の電卓・単位変換・タイマー・ストップウォッチ・タスク・カレンダーを維持。単位変換にビット系（Mib/Mibit、Gib/Gibit等）と時間を追加。MiBはメビバイト、Mibはメビビット。
+- Markdownは見出し・リスト・引用・強調・コード・リンク・取り消し線等の安全な部分集合。Discordの下線・スポイラーに対応するが完全互換ではない。生HTML・外部画像は表示しない。JSONはJSの数値精度に従う。ローカルツール入力はサーバー送信・永続化しない。一時メモは再読込・ログアウトで消える。クリップボード・暗号APIにはHTTPS/localhostなどのセキュアコンテキストが必要。
+
+### 初回認証設定（既存DBの所有者）
+
+アプリを停止し、適用ZIPを実行してから以下を実行。既存の `data/notes.db` は移動・初期化せず、最初のアカウント専用DBとして使用します。パスワードは対話入力（12〜256文字）です。
+
+```bash
+python3 -m unp.account_cli create-owner YOUR_USERNAME
+python3 app.py
+```
+
+ユーザー名は3〜40文字の半角英数字・`.`・`_`・`-`（先頭は英数字）。英字は小文字化。新規ユーザーは管理者がターミナルから作成します。公開登録画面はありません。
+
+```bash
+python3 -m unp.account_cli create-user USERNAME
+python3 -m unp.account_cli list
+python3 -m unp.account_cli reset-password USERNAME
+python3 -m unp.account_cli backup USERNAME --output /path/to/private-backup.db
+```
+
+| ファイル | 役割 |
+|---|---|
+| `data/accounts.db` | ユーザー・scryptパスワードハッシュ・セッション失効番号・セッションハッシュ・試行制限 |
+| `data/session.key` | セッション署名秘密鍵（Git禁止、共有禁止） |
+| `data/notes.db` | 初回所有者専用・既存のメモ/タスク/予定/履歴 |
+| `data/users/<id>.db` | 追加ユーザーごとに独立した同じスキーマのDB |
+| `unp/accounts.py`, `unp/auth.py`, `unp/account_cli.py` | アカウント管理・全ルートの認証境界・管理用CLI |
+| `static/workspace/utilities.js` | サーバー保存不要の追加ツール |
+| `templates/login.html` | ログイン画面 |
+
+認証はHttpOnly/SameSite=Lax署名Cookie、12時間の有効期限、POSTのCSRF検証、ログイン試行制限を使用。ログアウトで当該サーバー側セッションを失効し、パスワード変更・管理者リセットはすべての既存セッションを無効化。CodespacesのHTTPSではSecure Cookieを既定で有効にします。ローカルHTTPは既定で無効（`UNP_SECURE_COOKIE=1` で強制可能）。リバースプロキシでの利用はHTTPSの設定を確認してください。各リクエストで認証済みアカウントに対応するDBを選択するため、IDが同じでも別ユーザーのデータにはアクセスできません。OS上でのファイル暗号化は未実装です。
+
+`GET/POST /login`、`POST /account/logout`、`GET /api/account`、`POST /api/account/password`、`GET /api/account/export` を追加。アカウントメニューから本人のデータをJSONで出力し、パスワードを変更できます。JSONは可読エクスポートであり一括インポート機能は未実装。バックアップ・復元には停止中に `data/` 全体と秘密鍵を安全な場所に保存し、同じバージョンで戻してください。初回適用インストーラーは既存DBのスナップショットと更新前ソースを `.refactor-backups/` に保存します。新規アカウント作成後に古い版にロールバックすると認証を失うため行わないでください。
+
+## 第12章の追加確認
+
+`tests/test_accounts.py` は隔離DBで所有者引継ぎ、別アカウント、ログイン、CSRF、認証なしアクセス、エクスポート、パスワード変更をテストします。旧学習テストは `tests/run_workspace_regressions.py` から一時プロジェクトにコピーして明示的なテストモードでのみ実行します。通常起動では認証を無効にできません。全ユーザーの30日ゴミ箱掃除は起動中1時間ごとと各ユーザーのアクセス時に実行し、手動では `flask --app app cleanup-trash` を利用できます。
+
+- 2026-11-30: Workspace 12、ワイド編集、インプレースのピン/星、便利ツール15種類、認証とアカウント別DB、JSONエクスポートを追加。

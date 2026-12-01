@@ -1,7 +1,7 @@
 """Server-rendered initial view and paged workspace JSON (15 note bodies)."""
 import sqlite3
 from contextlib import closing
-from flask import request, jsonify, render_template
+from flask import request, jsonify, render_template, g
 from .core import app
 from .db import connect_db, valid_id, purge_expired, revision
 from .query import page_notes, ORDERS
@@ -36,12 +36,13 @@ def state():
 @app.before_request
 def retention():
     # Also handles an app that was stopped at the 30-day boundary.
-    if request.endpoint != 'static':
+    if request.endpoint not in ('static','login','logout'):
         purge_expired()
 
 @app.get('/')
 def index():
     data=state()
+    data['account_id']=getattr(g,'account',{}).get('id',0)
     return render_template('workspace.html', state=data, selected=next((n for n in data['notes'] if n['id']==data['selected_id']),None))
 
 @app.get('/api/workspace')

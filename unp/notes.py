@@ -78,11 +78,17 @@ def set_favorite(note_id):
 
 @app.post('/notes/<int:note_id>/pin')
 def toggle_pin(note_id):
+    value=request.form.get('is_pinned')
+    if value is not None:
+        if value not in ('0','1'):return error(400)
+        return write_note(note_id,'UPDATE notes SET is_pinned=? WHERE id=? AND deleted_at IS NULL',(int(value),))
     return write_note(note_id,'UPDATE notes SET is_pinned=CASE WHEN is_pinned=1 THEN 0 ELSE 1 END WHERE id=? AND deleted_at IS NULL')
 
 @app.get('/classic')
 def classic_index():
-    """Read-compatible original interface for migration/debugging."""
+    """Old write-capable UI is disabled because it cannot send CSRF tokens."""
+    from .auth import test_bypass
+    if not test_bypass():return redirect(url_for('index'))
     keyword=request.args.get('q',''); sort=request.args.get('sort','new'); favorite_only=request.args.get('favorite',type=int,default=0)==1
     tags=load_tags(); tag_id=request.args.get('tag',type=int,default=0); tag_id=tag_id if tag_id in {t['id'] for t in tags} else 0
     folders=load_catalog('folders'); names={f['id']:f['name'] for f in folders}; folder_id=request.args.get('folder',type=int,default=0); folder_id=folder_id if folder_id in {-1,0,*names} else 0

@@ -1,0 +1,26 @@
+{
+  "version": "12.0",
+  "source_commit": "d7f18505f57a4220e63a7c490f049ca1ced72428",
+  "files": {
+    "README.md": "63fbc4bee1dbc0358fd332a4f1b436c2e12992d503c51b87c4c9b8fa41d9a7c9",
+    "app.py": "83fde568cf65f9c1f452bdacde1e81fef4ae6b249093bb43597b523ca65784da",
+    "tests/test_accounts.py": "1b1daea00ed972477e82bbd3f740932ea5fa32e4129ae8fab769badb5ce8fa81",
+    "tests/run_workspace_regressions.py": "255682dff02dd3f74724336751a54d29caeb17303b31a0817622fdaf9c8fe621",
+    "unp/account_cli.py": "8ec8b96686a8f69e1d9a8e27bebccfd21fdb51f071312f8c8b1985018ae647b7",
+    "unp/accounts.py": "56ae9ebe1d4e74f9ae85cd1e0b9912cd4476ff952c166f0854d92e26a67d5be5",
+    "unp/db.py": "30cba0e817d1ea81936c683ed13729cb484bef4dcee347d0ef46f78ef848adea",
+    "unp/tools.py": "53b7a1327946cb03b9bdb41cec5bacbd9871e6215032263c6a781b37d25c7562",
+    "unp/notes.py": "4333b636a8f7e3c0274b4794df2ac47dea8a219f2886256db2a40edb29e1ccfe",
+    "unp/workspace.py": "5345b45cae8381863d502415f58ce49ec19f74f510fbd6495c9de9c16c21ab44",
+    "unp/auth.py": "3545ffbd0be59daa60c59c6908477b1c97f454b70b73a15e7e1e8cf8180528ea",
+    "templates/login.html": "5b445aeaa28e5dcd159bed9f0d9133d0d75ed4c330e4e8428994c4ce2811ab57",
+    "templates/workspace.html": "4d644379477d525afb0b43c9a2e8812a202f2025b29055551cb11798cc7dc1bf",
+    "static/workspace/notes.js": "c9c765acb73f58031dfb0f3d952a9e28a7354cedad6d57bd7c8bea6d41169336",
+    "static/workspace/utilities.js": "30bae8e5b70707a1a8db0f233747c68c8a86a403050f6d7478610e10f2f0d3bd",
+    "static/workspace/shared.js": "852c0cd754c2ab908f701c38f66f4bb807e4fee5b27981000e48a9bf0d8a13b3",
+    "static/workspace/design.css": "99d89d2a6a515d42cbf74ae34c2fe6bfb7b7588da650f6f51650f5edfb4af57e",
+    "static/workspace/main.js": "e2083be30ce17753c806a5eb7523f4053e8f5f7b46daca24de051a72810e30de",
+    "static/workspace/tools.js": "2553a9ab6fdc24f2666816cac2b4a01eeb9348e12d2d0f296297ba09405e5ef0"
+  },
+  "backup": ".refactor-backups/before-workspace12-20261201-000004-702476"
+}

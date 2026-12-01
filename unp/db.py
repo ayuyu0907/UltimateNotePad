@@ -7,8 +7,14 @@ from datetime import datetime, timedelta
 from contextlib import closing
 MAX_ID = 2**63 - 1
 
-def connect_db(path='data/notes.db'):
-    c = sqlite3.connect(path, timeout=10)
+def current_path():
+    from flask import has_request_context, g
+    if has_request_context() and getattr(g,'note_db',None):return g.note_db
+    return Path('data/notes.db')
+
+def connect_db(path=None):
+    path=Path(path) if path is not None else current_path()
+    c = sqlite3.connect(path.resolve().as_uri()+'?mode=rw',uri=True,timeout=10)
     try:
         c.execute('PRAGMA foreign_keys=ON')
         return c
@@ -36,8 +42,9 @@ def next_note_id(c):
     c.execute('UPDATE note_id_sequence SET last_id=? WHERE singleton=1',(last+1,))
     return last+1
 
-def purge_expired(path='data/notes.db', now=None):
-    if not Path(path).is_file():
+def purge_expired(path=None, now=None):
+    path=current_path() if path is None else Path(path)
+    if not path.is_file():
         return 0
     cutoff=((now or datetime.now())-timedelta(days=30)).strftime('%Y-%m-%d %H:%M:%S')
     with closing(connect_db(path)) as c:

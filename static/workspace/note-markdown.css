@@ -1,0 +1,23 @@
+.note-md-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-block:1px solid var(--line)}
+.note-md-buttons,.note-md-modes{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.note-md-modes{margin-left:auto}
+.note-md-toolbar button{min-height:34px;min-width:34px;padding:5px 9px;font-size:13px;border-radius:7px}
+.note-md-buttons button{font-size:15px}
+.note-md-preview{color:var(--ink);background:var(--paper);min-height:320px;padding:16px 0;line-height:1.85;overflow-wrap:anywhere;flex:1;white-space:normal}
+.note-md-preview>*+*{margin-top:1em}
+.note-md-preview h1,.note-md-preview h2{border-bottom:1px solid var(--line);padding-bottom:.25em}
+.note-md-preview h1{font-size:2em}.note-md-preview h2{font-size:1.5em}.note-md-preview h3{font-size:1.25em}
+.note-md-preview blockquote{margin-inline:0;padding:6px 16px;border-left:4px solid var(--accent);background:var(--hover);color:var(--ink)}
+.note-md-preview code{background:var(--hover);color:var(--ink);font-family:ui-monospace,monospace;padding:2px 4px;border-radius:4px}
+.note-md-preview pre{background:var(--hover);padding:12px;overflow:auto;border-radius:8px;white-space:pre-wrap}
+.note-md-preview pre code{padding:0}
+.note-md-preview table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}
+.note-md-preview td,.note-md-preview th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.note-md-preview hr{border:0;border-top:1px solid var(--line)}
+.note-md-preview ul,.note-md-preview ol{padding-left:2em}
+.note-md-preview input[type=checkbox]{vertical-align:middle}
+@media(min-width:1050px){.editor-content .note-edit-form[data-markdown-mode=split]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:start}.note-edit-form[data-markdown-mode=split]>*{grid-column:1/-1}.note-edit-form[data-markdown-mode=split]>textarea{grid-column:1;align-self:stretch;height:100%;border-right:1px solid var(--line);padding-right:16px!important}.note-edit-form[data-markdown-mode=split]>.note-md-preview{grid-column:2;min-width:0;padding-left:16px;align-self:stretch}.note-edit-form[data-markdown-mode=split]>.editor-actions{grid-column:1/-1}}
+@media(max-width:600px){.note-md-modes{margin-left:0}.note-md-toolbar button{min-height:38px}}
+@media(min-width:1050px){
+.editor-content .note-edit-form[data-markdown-mode=split]>textarea[name=content],.editor-content .note-edit-form[data-markdown-mode=split]>.note-md-preview{width:100%;max-width:none;margin-inline:0}
+}

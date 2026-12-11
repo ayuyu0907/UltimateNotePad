@@ -5,6 +5,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}"><title>UltimateNotePad</title><link rel="icon" href="{{ url_for('static',filename='images/favicon.png') }}">
 <script>try{const p=JSON.parse(localStorage.getItem('unp.preferences.v1')||'{}');document.documentElement.dataset.theme=p.theme==='dark'||((!p.theme||p.theme==='system')&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.lang=p.language==='en'?'en':'ja';document.documentElement.dataset.density=p.editor?.compact?'compact':'comfortable'}catch{}</script>
 <link rel="stylesheet" href="{{ url_for('static',filename='workspace/design.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='workspace/note-markdown.css') }}">
 <script id="workspace-state" type="application/json">{{ state|tojson }}</script>
 <script type="module" src="{{ url_for('static',filename='workspace/main.js') }}"></script>
 </head>

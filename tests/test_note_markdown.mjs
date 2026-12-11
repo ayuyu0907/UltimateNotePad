@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {formatSelection} from '../static/workspace/note-markdown.mjs';
+import {marked} from '../static/workspace/vendor/marked.mjs';
+let r=formatSelection('日本語',0,3,'bold');
+assert.deepEqual(r,{value:'**日本語**',start:2,end:5});
+assert.equal(formatSelection(r.value,r.start,r.end,'bold').value,'日本語');
+assert.equal(formatSelection('a\nb',0,3,'h2').value,'## a\n## b');
+assert.equal(formatSelection('# a',2,3,'h3').value,'### a');
+assert.equal(formatSelection('abc',1,1,'italic').value,'a**bc');
+assert.match(marked.parse('# 見出し\n\n**太字**\n\n- [x] task'),/<strong>太字<\/strong>/);
+console.log('PASS: Markdown formatting and parsing');

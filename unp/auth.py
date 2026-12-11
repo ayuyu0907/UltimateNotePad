@@ -66,9 +66,12 @@ def private_headers(response):
     response.headers['X-Content-Type-Options']='nosniff';response.headers['Referrer-Policy']='same-origin';response.headers['X-Frame-Options']='DENY'
     return response
 
+@app.route('/api/v1/session',methods=['GET','POST'])
 @app.route('/login',methods=['GET','POST'])
 def login():
     error='';status=200
+    is_api=request.path=='/api/v1/session'
+    if is_api and request.method=='GET':return jsonify(ok=True,csrf_token=csrf_token())
     with closing(connect_accounts(app.config['UNP_DATA_DIR'])) as c:
         empty=not c.execute('SELECT 1 FROM users LIMIT 1').fetchone()
         if request.method=='POST' and not empty:
@@ -89,10 +92,12 @@ def login():
                         previous=session.get('sid')
                         if isinstance(previous,str):c.execute('DELETE FROM sessions WHERE token_hash=?',(token_digest(previous),))
                         c.execute('INSERT INTO sessions VALUES(?,?,?)',(token_digest(token),row['id'],now+43200))
-                    session.clear();session.permanent=True;session['uid']=row['id'];session['epoch']=row['epoch'];session['sid']=token;csrf_token();return redirect(url_for('index'))
+                    session.clear();session.permanent=True;session['uid']=row['id'];session['epoch']=row['epoch'];session['sid']=token;csrf_token();return jsonify(ok=True,csrf_token=csrf_token(),username=row['username']) if is_api else redirect(url_for('index'))
                 error='ユーザー名またはパスワードが正しくありません。';status=401
+    if is_api:return failure('setup_required' if empty else 'rate_limit' if status==429 else 'invalid_credentials',503 if empty else status)
     return render_template('login.html',error=error,setup=empty),status
 
+@app.post('/api/v1/logout')
 @app.post('/account/logout')
 def logout():
     token=session.get('sid')

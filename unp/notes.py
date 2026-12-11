@@ -8,7 +8,7 @@ from .query import load_notes
 from .tags import load_tags, load_note_tags
 from .organize import load_catalog, redirect_note
 
-def ajax(): return request.headers.get('X-Requested-With')=='XMLHttpRequest'
+def ajax(): return request.path.startswith('/api/v1/') or request.headers.get('X-Requested-With')=='XMLHttpRequest'
 def result(note_id,code=200,**extra):
     if ajax(): return jsonify(ok=True,success=True,note_id=note_id,id=note_id,**extra),code
     return redirect_note(note_id)
@@ -19,6 +19,7 @@ def fields():
     title=request.form.get('title','').strip(); content=request.form.get('content','')
     return (title,content) if title and len(title)<=300 and len(content)<=2000000 else None
 
+@app.post('/api/v1/notes')
 @app.post('/notes/create')
 def create_note():
     values=fields(); folder=request.form.get('folder_id','0')
@@ -32,9 +33,10 @@ def create_note():
             if folder and not c.execute('SELECT 1 FROM folders WHERE id=?',(folder,)).fetchone(): return error(400)
             note_id=next_note_id(c); now=now_text()
             c.execute('INSERT INTO notes(id,title,content,created_at,updated_at,folder_id) VALUES (?,?,?,?,?,?)',(note_id,*values,now,now,folder or None))
-        return result(note_id,201)
+        return result(note_id,201,revision=revision(dict(title=values[0],content=values[1],updated_at=now)),updated_at=now,title=values[0])
     except sqlite3.Error: app.logger.exception('Create note failed'); return error(500)
 
+@app.post('/api/v1/notes/<int:note_id>')
 @app.post('/notes/<int:note_id>/update')
 def update_note(note_id):
     if not valid_id(note_id): return error(404)
@@ -47,6 +49,7 @@ def update_note(note_id):
             old=c.execute('SELECT * FROM notes WHERE id=? AND deleted_at IS NULL',(note_id,)).fetchone()
             if old is None: return error(404)
             expected=request.form.get('if_revision')
+            if request.path.startswith('/api/v1/') and not expected:return jsonify(ok=False,error='revision_required'),428
             if expected is not None and expected!=revision(old):
                 if (old['title'],old['content'])==values:
                     return result(note_id,updated_at=old['updated_at'],title=old['title'],revision=revision(old),message='保存成功！')

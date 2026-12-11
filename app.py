@@ -7,7 +7,7 @@ from unp.core import app
 from unp.db import connect_db, purge_expired
 from unp.query import load_notes
 from unp.tags import load_note_tags, load_tags
-from unp import auth, organize, notes, workspace, tools
+from unp import auth, organize, notes, workspace, tools, mobile_api
 from unp.accounts import connect_accounts,user_db
 from contextlib import closing
 

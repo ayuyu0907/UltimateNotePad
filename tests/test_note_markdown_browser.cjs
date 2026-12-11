@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');
+(async()=>{const browser=await chromium.launch({headless:true});try{
+const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:'dark'});
+page.on('pageerror',e=>console.error('PAGE ERROR',e));
+await page.goto('http://127.0.0.1:3001/');
+await page.locator('[name=username]').fill('tester');await page.locator('[name=password]').fill('test-password-123');await page.locator('button[type=submit]').click();
+await page.waitForURL('http://127.0.0.1:3001/');
+await page.evaluate(async()=>{let t=document.querySelector('meta[name=csrf-token]').content;let r=await fetch('/notes/create',{method:'POST',headers:{'X-CSRF-Token':t,'X-Requested-With':'XMLHttpRequest'},body:new URLSearchParams({title:'Markdownテスト',content:'# 見出し\n\n太文字テスト'})});if(!r.ok)throw Error('create '+r.status)});
+await page.reload();await page.locator('button[data-screen=notes]').click();
+let body=page.locator('#note-content');await body.focus();await body.evaluate(e=>e.setSelectionRange(e.value.indexOf('太'),e.value.length));
+await page.getByRole('button',{name:'太文字',exact:true}).click();
+if(!(await body.inputValue()).includes('**太文字テスト**'))throw Error('bold');
+await page.getByRole('button',{name:'分割',exact:true}).click();
+await page.locator('.note-md-preview strong').waitFor();if(await page.locator('.note-md-preview strong').textContent()!=='太文字テスト')throw Error('render');
+await body.fill('# 見出し\n\n**太文字**\n\n- [x] 完了\n\n[bad](javascript:alert(1))\n\n<img src=x onerror=alert(1)>');
+await page.locator('.note-md-preview input:checked').waitFor();
+if(await page.locator('.note-md-preview a[href]').count())throw Error('unsafe href');
+if(await page.locator('.note-md-preview img').count())throw Error('unsafe image');
+await page.locator('.note-edit-form button[type=submit]').click();
+await page.waitForFunction(()=>document.querySelector('#save-state').dataset.state==='saved');
+await page.screenshot({path:'markdown-test.png'});
+await page.reload();await page.locator('button[data-screen=notes]').click();
+if(!(await page.locator('#note-content').inputValue()).includes('**太文字**'))throw Error('save');
+console.log('PASS: login, bold, split preview, task list, XSS filtering, manual save, reload');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

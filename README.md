@@ -280,3 +280,11 @@ python3 -m unp.account_cli backup USERNAME --output /path/to/private-backup.db
 - 追加テスト: `python3 -m unittest tests.test_home -v`（一時アカウントDBのみ）。実Flaskでホームの認証、概要のユーザー分離、ログイン先、日付検証、テンプレートを検証する。
 
 適用ZIPはデータベース、認証情報、既存の学習テストを変更しない。ソース変更のみをバックアップする。
+
+
+## Outline Contrast (UI 33)
+
+- 白黒2テーマ、黒いナビゲーション、デスクトップのメモ一覧は初期状態で閉じる。
+- MarkdownのATX見出しから目次を生成（広い画面）。ボタンの説明はホバー・フォーカスで表示。
+- `static/workspace/outline.css` と `outline.js` は表示専用。DB・API・自動保存は変更しない。
+- Discord ANSIやタグの意味を持つ色は維持する。

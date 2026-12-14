@@ -9,11 +9,11 @@ function item(label,sub,action){return node('button',{type:'button',class:'home-
 export async function renderHome(actions){
  const version=++generation,root=$('#home-screen'),day=localDate();
  const format=new Intl.DateTimeFormat(getPrefs().language==='ja'?'ja-JP':'en-US',{dateStyle:'full'});
- const header=node('header',{class:'home-header'},node('div',{},node('p',{class:'eyebrow',text:format.format(new Date())}),node('h1',{text:t('homeTitle')}),node('p',{class:'muted',text:t('homeDesc')})),btn('newNote',actions.newNote,{class:'primary',icon:'plus'}));
+ const header=node('header',{class:'home-header'},node('div',{},node('p',{class:'eyebrow',text:format.format(new Date())}),node('h1',{text:t('homeTitle')}),null),btn('newNote',actions.newNote,{class:'primary',icon:'plus'}));
  const links=node('div',{class:'home-shortcuts'},...['notes','tasks','calendar','tools'].map(k=>shortButton(k,{notes:'homeNotesDesc',tasks:'homeTasksDesc',calendar:'homeCalendarDesc',tools:'homeToolsDesc'}[k],()=>actions.show(k))));
- const quickTools=section('quickTools',node('div',{class:'home-tool-links'},quick.map(k=>node('button',{type:'button',text:toolLabel(k),on:{click:()=>actions.tool(k)}}))),btn('browseTools',()=>actions.show('tools'),{class:'subtle',icon:'tools'}));
+ const quickTools=section('quickToolLinks',node('div',{class:'home-tool-links'},quick.map(k=>node('button',{type:'button',text:toolLabel(k),on:{click:()=>actions.tool(k)}}))),btn('browseTools',()=>actions.show('tools'),{class:'subtle',icon:'tools'}));
  const overview=node('div',{class:'home-overview','aria-busy':'true'},node('p',{class:'muted',text:t('loading')}));
- root.replaceChildren(header,node('section',{class:'home-quick'},node('h2',{text:t('quickAccess')}),links),quickTools,overview);
+ root.replaceChildren(header,overview,quickTools);
  try{
   const r=await api('/api/home?day='+encodeURIComponent(day));if(version!==generation||root.hidden)return;
   const noteItems=r.recent.map(n=>item(n.title,dateLabel(n.updated_at),()=>actions.note(n.id)));

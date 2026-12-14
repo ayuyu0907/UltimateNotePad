@@ -34,7 +34,6 @@
 input,select,textarea,button,.utility-output,.markdown-preview,.dialog-body,.login-card{color:var(--ink)}
 input,select,textarea{border-color:var(--control-line)}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
-button:not(.primary):not(.subtle):not(.danger){border-color:var(--control-line)}
 button[aria-pressed=true],.app-nav button[aria-current=page],.view-nav button[aria-current=page]{color:var(--selected-ink);border-color:var(--accent);font-weight:700}
 .note-row[aria-current=page]{color:var(--ink);border-color:var(--accent)}
 button.primary,a.primary{background:var(--accent);color:#ffffff;border-color:var(--accent)}

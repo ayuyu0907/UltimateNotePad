@@ -47,6 +47,7 @@ export function formatSelection(value,start,end,kind){
   return {value:value.slice(0,from)+changed+value.slice(to),start:from,end:from+changed.length};
 }
 
+export function headingTokens(source){return marked.lexer(source,{gfm:true}).filter(t=>t.type==='heading');}
 const labels={bold:['B','太文字'],italic:['𝑰','斜体'],strike:['S','取り消し線'],h1:['H1','見出し'],h2:['H2','小見出し'],h3:['H3','小見出し 3'],bullet:['•','箇条書き'],ordered:['1.','番号付き'],task:['☑','チェックリスト'],quote:['❝','引用'],code:['<>','コード'],fence:['{}','コードブロック'],link:['↗','リンク'],rule:['—','区切り線']};
 let mode='edit';
 export function mountMarkdown(body,form){
@@ -70,9 +71,11 @@ export function mountMarkdown(body,form){
     if(!document.execCommand?.('insertText',false,replacement)||body.value!==r.value){body.value=r.value;body.dispatchEvent(new Event('input',{bubbles:true}));}
     body.setSelectionRange(r.start,r.end);refresh();
   }
+  const more=document.createElement('details');more.className='md-more';const summary=document.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label','その他の装飾 / More formatting');more.append(summary);const extra=document.createElement('div');more.append(extra);
   for(const [key,[short,label]] of Object.entries(labels)){
-    const b=button(short,label,()=>apply(key));if(key==='bold')b.style.fontWeight='800';if(key==='strike')b.style.textDecoration='line-through';controls.append(b);
+    const b=button(short,label,()=>apply(key));if(key==='bold')b.style.fontWeight='800';if(key==='strike')b.style.textDecoration='line-through';b.dataset.format=key;if(key==='bold'||key==='italic')b.setAttribute('aria-label',label+' (Ctrl+'+(key==='bold'?'B':'I')+')');if(key==='task')b.textContent='✓';if(['bold','italic','strike','h1','h2','bullet','task'].includes(key))controls.append(b);else{extra.append(b);b.addEventListener('click',()=>{more.open=false})}
   }
+  controls.append(more);
   const modeButtons=[];
   function setMode(next){mode=next;body.hidden=next==='preview';controls.hidden=body.hidden;preview.hidden=next==='edit';form.dataset.markdownMode=next;for(const b of modeButtons)b.setAttribute('aria-pressed',String(b.dataset.mode===next));refresh();}
   for(const [key,label] of [['edit','編集'],['split','分割'],['preview','プレビュー']]){const b=button(label,label,()=>setMode(key));b.dataset.mode=key;modeButtons.push(b);modes.append(b);}

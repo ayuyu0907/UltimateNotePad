@@ -288,3 +288,13 @@ python3 -m unp.account_cli backup USERNAME --output /path/to/private-backup.db
 - MarkdownのATX見出しから目次を生成（広い画面）。ボタンの説明はホバー・フォーカスで表示。
 - `static/workspace/outline.css` と `outline.js` は表示専用。DB・API・自動保存は変更しない。
 - Discord ANSIやタグの意味を持つ色は維持する。
+
+
+## Outline Contrast refinement (partial)
+
+Monochrome tokens, responsive editor container queries, keyboard search, tooltip positioning and login theme. No API or database changes. Full UI regression pending.
+
+
+## Outline Contrast refinement (integrated)
+
+Monochrome tokens, responsive editor container queries, keyboard search, tooltip positioning and login theme. No API or database changes. Formatting overflow and heading navigation added. Full application regression pending.

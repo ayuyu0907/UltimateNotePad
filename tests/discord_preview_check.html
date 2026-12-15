@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>Discord Markdown verification</title><h1>Discord Markdown verification</h1><pre id="report"></pre><div id="preview"></div><script type="module">
-import {renderDiscordMarkdown,formatDiscordTime,DISCORD_STYLES,PREVIEW_LIMIT} from '../static/workspace/discord-markdown.js';
-import {parseAnsi,encodeAnsi,ansiBlock,contrastRatio} from '../static/workspace/discord-ansi.js';
+import {renderDiscordMarkdown,formatDiscordTime,DISCORD_STYLES,PREVIEW_LIMIT} from '../static/workspace/tools/discord-markdown.js';
+import {parseAnsi,encodeAnsi,ansiBlock,contrastRatio} from '../static/workspace/tools/discord-ansi.js';
 const p=document.querySelector('#preview'),report=document.querySelector('#report');let pass=0,fail=0;
 const test=(name,fn)=>{try{if(!fn())throw new Error('assertion');report.textContent+=`PASS ${name}\n`;pass++;}catch(e){report.textContent+=`FAIL ${name}: ${e.message}\n`;fail++;}};
 const render=s=>{renderDiscordMarkdown(p,s);return p;};const q=s=>p.querySelector(s);const text=(sel,value)=>q(sel)?.textContent===value;

@@ -137,7 +137,6 @@ footer {
 .mark img {
   width: 1.68em;
   border-radius: 26%;
-  filter: grayscale(1);
   box-shadow: 0 2px 5px #01091633;
 }
 .tools {

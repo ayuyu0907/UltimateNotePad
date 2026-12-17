@@ -100,7 +100,7 @@ const ja = {
   localSettings: '設定はこのブラウザに保存されます。',
   aboutTitle: '書く・まとめる・管理する。',
   aboutBody:
-    'メモ、タスク、カレンダー、便利ツールをひとつに。バナーには将来構想（チーム共有、ファイル添付、同期）も含まれます。これらは現在未実装です。',
+    'メモ、タスク、カレンダー、便利ツールをひとつに。',
   classic: '旧UI（確認用）',
   save: '保存',
   saving: '保存中…',
@@ -294,7 +294,7 @@ const en = {
   localSettings: 'Settings are stored in this browser.',
   aboutTitle: 'Write. Organize. Manage.',
   aboutBody:
-    'Notes, tasks, calendar and tools in one place. File attachments, team sharing and sync shown in the banner are planned, not implemented.',
+    'Notes, tasks, calendar and tools in one place.',
   classic: 'Classic UI (diagnostics)',
   save: 'Save',
   saving: 'Saving…',

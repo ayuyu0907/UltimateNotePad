@@ -2,22 +2,22 @@
 <html lang="ja" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="csrf-token" content="{{ csrf_token() }}"><title>UltimateNotePad</title><link rel="icon" href="{{ url_for('static',filename='images/favicon.png') }}">
+<meta name="csrf-token" content="{{ csrf_token() }}"><title>UltimateNotePad</title><link rel="icon" href="{{ url_for('static',filename='images/favicon.png',v='brand-a1') }}">
 <script src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217') }}"></script>
 <!-- Shared defaults first, then each feature's layout. -->
 {% for css in ['workspace', 'notes/note-markdown', 'tools/tools-layout', 'home/home'] %}
-<link rel="stylesheet" href="{{ url_for('static',filename='workspace/' ~ css ~ '.css',v='20261217-fuji') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='workspace/' ~ css ~ '.css',v='20261217-brand-a') }}">
 {% endfor %}
 <script id="workspace-state" type="application/json">{{ state|tojson }}</script>
-<script type="module" src="{{ url_for('static',filename='workspace/main.js',v='20261217-fuji') }}"></script>
+<script type="module" src="{{ url_for('static',filename='workspace/main.js',v='20261217-brand-a') }}"></script>
 </head>
 <body>
 <a class="skip" href="#home-screen" data-i18n="skip">編集エリアへ</a>
 <div class="shell" id="shell" data-library-open="true" data-split-direction="stack">
   <aside class="rail" data-label="navApp" aria-label="アプリ">
-    <button class="brand" id="home-open" type="button" data-screen="home" data-label="home" aria-label="ホーム" title="ホーム"><img src="{{ url_for('static',filename='images/icon.webp') }}" alt="" width="38" height="38"></button>
+    <button class="brand" id="home-open" type="button" data-screen="home" data-label="home" aria-label="ホーム" title="ホーム"><img src="{{ url_for('static',filename='images/icon.webp',v='brand-a1') }}" alt="" width="38" height="38"></button>
     <nav class="app-nav" data-label="navActions" aria-label="機能">
-      <button data-screen="home" aria-current="page"><span data-icon="home"></span><span data-i18n="home">ホーム</span></button>
+      <button data-screen="home" aria-current="page"><img class="mobile-brand" alt="" width="23" height="23" src="{{ url_for('static',filename='images/icon.webp',v='brand-a1') }}"><span data-icon="home"></span><span data-i18n="home">ホーム</span></button>
       <button data-screen="notes"><span data-icon="notes"></span><span data-i18n="notes">メモ</span></button>
       <button data-screen="tasks"><span data-icon="tasks"></span><span data-i18n="tasks">タスク</span></button>
       <button data-screen="calendar"><span data-icon="calendar"></span><span class="long-name" data-i18n="calendar">カレンダー</span><span class="short-name" data-i18n="navCalendar">予定</span></button>
@@ -101,7 +101,7 @@
         </section>{% else %}<form class="note-edit-form" method="post" action="{{ url_for('update_note',note_id=selected.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input name="title" value="{{ selected.title }}">
           <div id="unp-editor-tags" data-note-id="{{ selected.id }}" class="chips">{% for tag in selected.tags %}<span class="chip">{{ tag.name }}</span>{% endfor %}</div><textarea name="content">{{ selected.content }}</textarea>
           <button type="submit">保存</button>
-        </form>{% endif %}{% else %}<div class="welcome"><img src="{{ url_for('static',filename='images/icon.webp') }}" alt="" width="78" height="78">
+        </form>{% endif %}{% else %}<div class="welcome"><img src="{{ url_for('static',filename='images/icon.webp',v='brand-a1') }}" alt="" width="78" height="78">
           <h2 data-i18n="welcome">ひらめきを、ここに。</h2><p data-i18n="welcomeBody">メモを選ぶか、新しいメモを作成してください。</p>
         </div>{% endif %}
       </div>
@@ -173,12 +173,12 @@
     <h2 id="about-heading">UltimateNotePad</h2>
     <button type="button" data-close class="icon" data-label="close" aria-label="閉じる"><span data-icon="close"></span></button>
   </div>
-  <div class="dialog-body about"><img src="{{ url_for('static',filename='images/banner.webp') }}" loading="lazy" alt="UltimateNotePad ブランドバナー" width="1800" height="635">
-    <div class="about-brand"><img src="{{ url_for('static',filename='images/logo.webp') }}" loading="lazy" alt="UltimateNotePad" width="100" height="100">
+  <div class="dialog-body about"><img src="{{ url_for('static',filename='images/banner.webp',v='brand-a1') }}" loading="lazy" alt="UltimateNotePad ブランドバナー" width="1800" height="635">
+    <div class="about-brand"><img src="{{ url_for('static',filename='images/logo.webp',v='brand-a1') }}" loading="lazy" alt="UltimateNotePad" width="100" height="100">
       <div><p class="eyebrow">WORKSPACE</p><strong>UltimateNotePad</strong>
       </div>
     </div>
-    <h3 data-i18n="aboutTitle">書く・まとめる・管理する。</h3><p data-i18n="aboutBody">メモ、タスク、カレンダー、便利ツールをひとつに。バナーには将来構想（チーム共有、ファイル添付、同期）も含まれます。これらは現在未実装です。</p><a href="https://github.com/ayuyu0907/UltimateNotePad" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <h3 data-i18n="aboutTitle">書く・まとめる・管理する。</h3><p data-i18n="aboutBody">メモ、タスク、カレンダー、便利ツールをひとつに。</p><a href="https://github.com/ayuyu0907/UltimateNotePad" target="_blank" rel="noopener noreferrer">GitHub</a>
   </div>
 </dialog>
 <section id="account-menu" class="account-menu" aria-labelledby="account-heading" hidden>

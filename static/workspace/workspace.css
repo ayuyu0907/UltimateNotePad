@@ -1639,7 +1639,6 @@ summary svg {
   padding: 12px 6px;
 }
 .rail .brand img {
-  filter: grayscale(1);
   box-shadow: none;
 }
 .rail .app-nav,
@@ -2074,7 +2073,6 @@ summary svg {
   margin-inline: auto;
 }
 .welcome img {
-  filter: grayscale(1);
   width: 52px;
   height: 52px;
   border-radius: 10px;
@@ -3132,4 +3130,11 @@ dialog::backdrop {
   .settings-actions {
     margin-bottom: 4px;
   }
+}
+
+/* On small screens the logo shares the Home tab instead of adding a sixth item. */
+.rail .mobile-brand {display:none}
+@media(max-width:760px) {
+  .rail .app-nav [data-screen="home"] > [data-icon="home"] {display:none}
+  .rail .app-nav .mobile-brand {display:block;width:23px;height:23px;border-radius:6px}
 }

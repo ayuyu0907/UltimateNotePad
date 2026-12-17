@@ -6,6 +6,7 @@
 <script src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217') }}"></script>
   <meta name="theme-color" content="#f7f8fb">
   <title>UltimateNotePad</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.png',v='brand-a1') }}">
   <!-- 既存のスタイルは維持。追加のアニメーションは別ファイルで管理します。 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +20,7 @@
     <aside class="sidebar" aria-label="メモ一覧">
       <header class="sidebar-header">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">U</span>
+          <img class="brand-mark" alt="" width="42" height="42" src="{{ url_for('static',filename='images/icon.webp',v='brand-a1') }}">
           <div>
             <strong>UltimateNotePad</strong>
             <span class="brand-subtitle">Your space to think.</span>

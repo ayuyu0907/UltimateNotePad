@@ -272,7 +272,9 @@ function renderEditor(requestedMode) {
   target.replaceChildren();
   if (!n) {
     saveStatus('');
-    target.append(node('div', { class: 'welcome' }, emptyActions()));
+    target.append(node('div', { class: 'welcome' },
+      node('img', { src: $('#home-open img').getAttribute('src'), alt: '', width: 52, height: 52 }),
+      emptyActions()));
     return;
   }
   if (n.deleted_at) {

@@ -11,7 +11,7 @@ import {
   showToolDirectory,
   waitForTaskWrites,
 } from './tools/tools.js';
-import { renderHome, cancelHome } from './home/home.js';
+import { renderHome, cancelHome } from './home/home.js?v=20261217-fuji';
 let screen = null,
   busy = false;
 const actions = {

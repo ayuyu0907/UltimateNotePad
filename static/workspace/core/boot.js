@@ -5,6 +5,7 @@
     const root = document.documentElement;
     const system = matchMedia('(prefers-color-scheme: dark)');
     const update = () => {
+      if (root.dataset.userTheme) return;
       const dark = p.theme === 'dark' || (p.theme !== 'light' && system.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
     };

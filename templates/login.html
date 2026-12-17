@@ -1,47 +1,55 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ログイン · UltimateNotePad</title>
-  <link rel="icon" href="{{ url_for('static',filename='images/favicon.png') }}">
-  <script data-login src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217') }}"></script>
-  {% for css in ['workspace','auth/login'] %}
-  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/' ~ css ~ '.css',v='20261217') }}">
-  {% endfor %}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UltimateNotePad · ログイン</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <script data-login src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217-fuji') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/auth/login.css',v='20261217-fuji') }}">
+  <script defer src="{{ url_for('static',filename='workspace/auth/login.js',v='20261217-fuji') }}"></script>
+  <noscript><style>.tools,footer,#dial,#eye{display:none}.shell{grid-template-rows:auto 1fr}</style></noscript>
 </head>
-<body class="login-page">
-  <main class="login-card">
-    <div class="login-scenery" aria-hidden="true"></div>
-    <div class="login-body">
-      <div class="login-brand">
-        <img class="login-logo" src="{{ url_for('static',filename='images/icon.webp') }}" alt="" width="32" height="32">
-        UltimateNotePad
-      </div>
-      <h1 data-en="Sign in">ログイン</h1>
-      {% if setup %}
-      <div class="notice">
-        <p data-en="Ask your administrator to run this command to create the first account.">初回セットアップが必要です。管理者がターミナルで次のコマンドを実行してください。</p>
-        <code>python3 -m unp.account_cli create-owner USERNAME</code>
-      </div>
-      {% else %}
-      <form method="post" class="tool-form">
-        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <label><span data-en="Username">ユーザー名</span>
-          <input name="username" autocomplete="username" required maxlength="40" autocapitalize="none" spellcheck="false" autofocus>
-        </label>
-        <label><span data-en="Password">パスワード</span>
-          <input type="password" name="password" autocomplete="current-password" required maxlength="256">
-        </label>
-        {% if error %}
-        <p class="inline-error" role="alert" data-en="{{ 'Too many attempts. Try again in 15 minutes.' if '15分' in error else 'Incorrect username or password.' }}">{{ error }}</p>
-        {% endif %}
-        <button class="primary" type="submit" data-en="Sign in">ログイン</button>
-      </form>
-      {% endif %}
-      <p class="muted" data-en="Your data is kept separate for each account.">データはアカウントごとに管理されます。</p>
-    </div>
-  </main>
-  <script src="{{ url_for('static',filename='workspace/auth/login.js',v='20261217') }}"></script>
+<body>
+<div class="scenic"></div>
+<div class="shell">
+<header><div class="mark"><img alt="" src="{{ url_for('static', filename='images/icon.webp') }}">UltimateNotePad</div>
+<div class="tools"><button id="lang"><svg aria-hidden="true" class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /> </svg><span>日本語</span></button><span class="sep"></span><button class="icon" id="theme"><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button><button id="full" class="icon"><svg aria-hidden="true" class="lucide lucide-maximize" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /> </svg></button></div></header>
+<main>
+<div id="dial"><time id="time" dir="ltr"><span></span><span>:</span><span></span></time><time id="date"></time></div>
+<section class="panel" aria-labelledby="welcome">
+{% if setup %}
+<h1 id="welcome" data-en="Set up your workspace">初回セットアップ</h1>
+<div class="setup">
+<span data-en="Ask your administrator to run this command to create the first account.">管理者がターミナルで次のコマンドを実行し、最初のアカウントを作成してください。</span>
+<code>python3 -m unp.account_cli create-owner USERNAME</code></div>
+{% else %}
+<form method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<h1 id="welcome" data-en="Welcome back">おかえりなさい</h1>
+<p class="sub" data-en="Sign in to your workspace.">ワークスペースにログインしましょう。</p>
+<label for="username" data-en="Username">ユーザー名</label><div class="box"><svg aria-hidden="true" class="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg><input id="username" name="username" autocomplete="username" required maxlength="40" {% if not error %}autofocus{% endif %} autocapitalize="none" spellcheck="false" placeholder="ユーザー名を入力"></div>
+<label for="password" data-en="Password">パスワード</label><div class="box"><svg aria-hidden="true" class="lucide lucide-lock-keyhole" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" /> </svg><input type="password" id="password" name="password" autocomplete="current-password" required maxlength="256" placeholder="パスワードを入力"><button type="button" id="eye" class="icon" aria-label="パスワードを表示"><svg aria-hidden="true" class="lucide lucide-eye" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /> </svg></button></div>
+{% if error %}
+<p id="login-error" role="alert" data-en="{{ 'Too many attempts. Try again in 15 minutes.' if '15分' in error else 'Incorrect username or password.' }}">{{ error }}</p>
+{% endif %}
+<button id="enter" type="submit"><span data-en="Sign in">ログイン</span><svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button>
+</form>
+{% endif %}
+</section>
+</main>
+<footer>
+<button id="scene" aria-expanded="false" aria-controls="picker"><svg aria-hidden="true" class="lucide lucide-mountain" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /> </svg><span>富士の夜明け</span><svg aria-hidden="true" class="lucide lucide-chevron-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 15-6-6-6 6" /> </svg></button>
+<div id="picker" hidden>
+<button data-s="photo"><span class="thumb"></span><span data-en="Fuji at dawn">富士の夜明け</span></button>
+<button data-s="mono"><span class="thumb"></span><span data-en="Silver mist">銀の朝霧</span></button>
+<button data-s="ink"><span class="thumb"></span><span data-en="Ink landscape">水墨の山並み</span></button>
+<button id="local"><svg aria-hidden="true" class="lucide lucide-image" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /> </svg><span data-en="Choose a picture">画像を選択</span></button>
+</div>
+<input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">
+<button id="focus"><svg aria-hidden="true" class="lucide lucide-clock-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg><span>時計のみ表示</span></button>
+</footer>
+</div>
+<div id="notice" role="status"></div>
 </body>
 </html>

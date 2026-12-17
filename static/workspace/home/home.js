@@ -11,8 +11,15 @@ import {
   dateLabel,
   getPrefs,
 } from '../core/shared.js';
-import { toolLabel, waitForTaskWrites, toggleTask, taskModal, selectAgenda } from '../tools/tools.js';
-let generation = 0, dayTimer;
+import {
+  toolLabel,
+  waitForTaskWrites,
+  toggleTask,
+  taskModal,
+  selectAgenda,
+} from '../tools/tools.js';
+let generation = 0,
+  dayTimer;
 export function cancelHome() {
   clearInterval(dayTimer);
   generation++;
@@ -57,11 +64,47 @@ function empty(key, glyph) {
   return node('p', { class: 'home-empty' }, icon(glyph), t(key));
 }
 
+// Old /home responses only include the first five pending tasks. The full
+// catalog also contains completed items and descriptions. Only fetch it when
+// an older server (or a malformed response) omits a usable daily list.
+function validTasks(rows) {
+  return (
+    Array.isArray(rows) &&
+    rows.every(
+      (row) =>
+        Number.isInteger(row?.id) &&
+        typeof row.title === 'string' &&
+        (row.description == null || typeof row.description === 'string'),
+    )
+  );
+}
+
+async function dailyTasks(data, day) {
+  if (validTasks(data.today_tasks) && (!data.day || data.day === day)) {
+    return data.today_tasks;
+  }
+  const { items } = await api('/api/tasks');
+  if (!validTasks(items)) throw new Error('database');
+  return items.filter((row) => row.due_date === day).sort((a, b) => b.id - a.id);
+}
+
 // The checkbox changes only completion. The text opens the full task and its description.
-function todayPanel(data, open) {
+function todayPanel(day, tasks, open, retry) {
   const en = getPrefs().language === 'en';
   const panel = section(en ? 'Today’s tasks' : '今日のタスク', 'openTasks', open, 0, []);
   const count = $('.home-count', panel);
+  if (!tasks) {
+    count.hidden = true;
+    panel.append(
+      node('p', {
+        class: 'muted',
+        role: 'alert',
+        text: en ? 'Could not load today’s tasks.' : '今日のタスクを取得できませんでした。',
+      }),
+      btn('homeReload', retry),
+    );
+    return panel;
+  }
   count.setAttribute('aria-live', 'polite');
   const rows = node('div', { class: 'home-task-list' });
   const none = empty(en ? 'No tasks today' : '今日のタスクはありません', 'tasks');
@@ -74,17 +117,21 @@ function todayPanel(data, open) {
   }
   function edit(task, row) {
     taskModal(task, {
-      due: data.day,
+      due: day,
       saved(next) {
-        if (next.due_date !== data.day) {
+        if (next.due_date !== day) {
           row?.remove();
           notify(en ? 'Saved in Tasks' : 'タスク一覧に保存しました');
         } else if (row) {
           const replacement = makeRow(next);
           row.replaceWith(replacement);
-          $('#form-dialog').addEventListener('close', () => {
-            $('.home-task-text', replacement).focus({ preventScroll: true });
-          }, { once: true });
+          $('#form-dialog').addEventListener(
+            'close',
+            () => {
+              $('.home-task-text', replacement).focus({ preventScroll: true });
+            },
+            { once: true },
+          );
         } else {
           rows.prepend(makeRow(next));
           rows.scrollTop = 0;
@@ -105,8 +152,12 @@ function todayPanel(data, open) {
       node('strong', { text: task.title }),
       task.description?.trim() ? node('span', { text: task.description.trim() }) : null,
     );
-    const row = node('div', { class: 'home-task' },
-      node('label', { class: 'home-task-check' }, check), detail);
+    const row = node(
+      'div',
+      { class: 'home-task' },
+      node('label', { class: 'home-task-check' }, check),
+      detail,
+    );
     detail.onclick = () => edit(task, row);
     check.onchange = () =>
       toggleTask(task, check.checked, (checked, pending, failure) => {
@@ -118,11 +169,11 @@ function todayPanel(data, open) {
       });
     return row;
   }
-  for (const task of data.today_tasks) rows.append(makeRow(task));
+  for (const task of tasks) rows.append(makeRow(task));
   update();
   return panel;
 }
-function overviewContent(r, actions) {
+function overviewContent(r, actions, day, tasks) {
   const agenda = (key) => {
     selectAgenda(key);
     actions.show(key);
@@ -152,7 +203,12 @@ function overviewContent(r, actions) {
     node(
       'div',
       { class: 'home-agenda' },
-      todayPanel(r, () => agenda('tasks')),
+      todayPanel(
+        day,
+        tasks,
+        () => agenda('tasks'),
+        () => safe(() => renderHome(actions)),
+      ),
       section(
         'todayEvents',
         'openCalendar',
@@ -213,7 +269,9 @@ export async function renderHome(actions) {
     if (version !== generation || root.hidden) return;
     const r = await api('/api/home?day=' + encodeURIComponent(day));
     if (version !== generation || root.hidden) return;
-    overview.replaceChildren(...overviewContent(r, actions));
+    const tasks = await dailyTasks(r, day).catch(() => null);
+    if (version !== generation || root.hidden) return;
+    overview.replaceChildren(...overviewContent(r, actions, day, tasks));
   } catch (e) {
     if (version !== generation || root.hidden) return;
     overview.replaceChildren(

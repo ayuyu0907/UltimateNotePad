@@ -1,7 +1,7 @@
 import './notes/outline.js';
 import './core/tooltip.js';
 import { clearUtilityMemory } from './tools/utilities.js';
-import { $, $$, safe, initSettings, api, t, getPrefs } from './core/shared.js';
+import { $, $$, safe, initSettings, api, t, getPrefs, syncLanguage } from './core/shared.js';
 import { initNotes, leaveNotes, openHomeNote, openNewNote } from './notes/notes.js';
 import {
   renderScreen,
@@ -188,7 +188,7 @@ account.querySelector('a').addEventListener('click', async (e) => {
   }
 });
 // Preserve old bookmarks on the first load, but consume their query only once.
-const legacy = location.search.length > 1;
+const legacy = location.pathname === '/' && location.search.length > 1;
 if (legacy) history.replaceState(null, '', location.pathname + location.hash);
 initSettings();
 initNotes();
@@ -204,4 +204,12 @@ document.addEventListener('unp:preferenceschange', () => {
 safe(() => show(legacy ? 'notes' : 'home'));
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) location.reload();
+});
+
+// A home tab left open must pick up a language change from another tab.
+window.addEventListener('storage', event => {
+  if (event.key === 'unp.preferences.v1' || event.key === null) syncLanguage();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncLanguage();
 });

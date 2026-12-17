@@ -39,6 +39,8 @@ def retention():
     if request.endpoint not in ('static','login','logout'):
         purge_expired()
 
+@app.get('/home')
+@app.get('/home/')
 @app.get('/')
 def index():
     data=state()

@@ -441,7 +441,7 @@ Object.assign(en, {
   pendingTasks: 'Open tasks',
   todayEvents: 'Today’s events',
   openNotes: 'Open notes',
-  openTasks: 'Open tasks',
+  openTasks: 'View tasks',
   openCalendar: 'Open calendar',
   browseTools: 'Tool directory',
   quickTools: 'Useful tools',
@@ -522,6 +522,15 @@ try {
   prefs = normalize(defaults);
 }
 export const getPrefs = () => prefs;
+export function syncLanguage() {
+  let next;
+  try { next = normalize(JSON.parse(localStorage.getItem(key) || '{}')); }
+  catch { return; }
+  if (next.language === prefs.language) return;
+  prefs = next;
+  appearance();
+  document.dispatchEvent(new CustomEvent('unp:preferenceschange'));
+}
 export function t(k) {
   return (prefs.language === 'en' ? en : ja)[k] ?? ja[k] ?? k;
 }
@@ -804,6 +813,7 @@ export function initSettings() {
     for (const button of choices.children)
       button.setAttribute('aria-pressed', String(button.dataset.themeChoice === p.theme));
   };
+  document.addEventListener("unp:preferenceschange", sync);
   function apply(x) {
     const ok = setPrefs(x);
     const error = $('#prefs-error');

@@ -232,17 +232,18 @@ function calculator() {
     ),
   );
 }
-function taskModal(item = null) {
+export function taskModal(item = null, { due = '', saved } = {}) {
   const view = screen;
   modal(
     item ? 'edit' : 'addTask',
     [
       field('title', 'title', item?.title || '', 'text', { required: true, maxlength: 300 }),
-      field('description', 'description', item?.description || '', 'textarea', {
-        rows: 4,
+      field(lang('説明（任意）', 'Description (optional)'), 'description', item?.description || '', 'textarea', {
+        rows: 3,
+        placeholder: lang('手順や持ち物などをメモ', 'Add instructions or a short reminder'),
         maxlength: 20000,
       }),
-      field('due', 'due_date', item?.due_date || '', 'date'),
+      field('due', 'due_date', item?.due_date || due, 'date'),
       node(
         'label',
         { class: 'check' },
@@ -256,10 +257,14 @@ function taskModal(item = null) {
       ),
     ],
     async (data) => {
-      await api('/api/tasks/' + (item ? item.id + '/update' : 'create'), {
+      const result = await api('/api/tasks/' + (item ? item.id + '/update' : 'create'), {
         ...data,
         completed: data.completed || 0,
       });
+      if (saved) {
+        saved({ ...data, id: result.id, completed: Number(data.completed || 0), title: data.title.trim() });
+        return;
+      }
       if (!item && view === 'tasks' && taskFilter !== 'all')
         taskFilter = data.completed ? 'done' : 'open';
       await refreshCurrent(view);
@@ -304,7 +309,7 @@ export async function waitForTaskWrites() {
   if (taskWrites.size) await Promise.all([...taskWrites.values()].map((x) => x.pending));
 }
 export function selectAgenda(section) {
-  if(section==='tasks')taskFilter='open';
+  if(section==='tasks')taskFilter='all';
   if(section==='calendar'){day=localDate();month=day.slice(0,7)}
 }
 export function toggleTask(item, checked, paint) {
@@ -341,7 +346,22 @@ function taskRow(item, update) {
     id: 'task-' + item.id,
     'aria-label': t('completed') + ' · ' + item.title,
   });
-  const detail = itemText(item.title, item.description);
+  const detail = itemText(item.title);
+  if (item.description?.trim()) {
+    const description = node('button', {
+      type: 'button',
+      class: 'task-description',
+      text: item.description,
+      'aria-expanded': 'false',
+      title: lang('説明を展開', 'Expand description'),
+    });
+    description.onclick = () => {
+      const expand = description.getAttribute('aria-expanded') === 'false';
+      description.setAttribute('aria-expanded', String(expand));
+      description.title = expand ? lang('説明を折りたたむ', 'Collapse description') : lang('説明を展開', 'Expand description');
+    };
+    detail.append(description);
+  }
   const status = node('span', { class: 'task-status', role: 'status' });
   const due = node('time', { class: 'task-due', datetime: item.due_date });
   if (item.due_date) detail.append(due);

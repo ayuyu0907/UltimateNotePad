@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing
 from flask import request, jsonify, redirect, url_for, render_template
 from .core import app
-from .db import connect_db, now_text, valid_id, next_note_id, revision
+from .db import connect_db, public_times, now_text, valid_id, next_note_id, revision
 from .query import load_notes
 from .tags import load_tags, load_note_tags
 from .organize import load_catalog, redirect_note
@@ -96,7 +96,7 @@ def classic_index():
     tags=load_tags(); tag_id=request.args.get('tag',type=int,default=0); tag_id=tag_id if tag_id in {t['id'] for t in tags} else 0
     folders=load_catalog('folders'); names={f['id']:f['name'] for f in folders}; folder_id=request.args.get('folder',type=int,default=0); folder_id=folder_id if folder_id in {-1,0,*names} else 0
     view=request.args.get('view','active'); view=view if view in ('active','archive','trash') else 'active'
-    notes=load_notes(keyword,sort,favorite_only,tag_id,folder_id,view); assigned=load_note_tags(n['id'] for n in notes)
+    notes=public_times(load_notes(keyword,sort,favorite_only,tag_id,folder_id,view)); assigned=load_note_tags(n['id'] for n in notes)
     for note in notes: note['tags']=assigned[note['id']]; note['folder_name']=names.get(note['folder_id'],'')
     selected=next((n for n in notes if n['id']==request.args.get('id',type=int)),notes[0] if notes else None)
     def classic_url_for(endpoint, **values):

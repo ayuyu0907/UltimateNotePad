@@ -130,30 +130,12 @@
     window.addEventListener("pageshow", updateClear);
   }
 
-  // Existing DB values are interpreted as UTC, and displayed in Tokyo time.
+  // The server projects classic note timestamps to JST before rendering.
   const jstFormatter = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo",
     year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   });
-
-  function parseUTC(value) {
-    if (!value) return null;
-    const match = String(value).trim().match(
-      /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:Z)?$/
-    );
-    if (!match) return null;
-    const [, year, month, day, hour, minute, second = "00"] = match;
-    const date = new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}Z`);
-    if (!Number.isFinite(date.getTime())) return null;
-    if (date.getUTCFullYear() !== Number(year) ||
-        date.getUTCMonth() + 1 !== Number(month) ||
-        date.getUTCDate() !== Number(day) ||
-        date.getUTCHours() !== Number(hour) ||
-        date.getUTCMinutes() !== Number(minute) ||
-        date.getUTCSeconds() !== Number(second)) return null;
-    return date;
-  }
 
   function formatJST(date) {
     const parts = Object.fromEntries(jstFormatter.formatToParts(date)
@@ -163,9 +145,9 @@
   }
 
   function initDates(scope = document) {
-    for (const element of selectAll("[data-utc]", scope)) {
-      const date = parseUTC(element.dataset.utc);
-      if (!date) continue;
+    for (const element of selectAll("[data-jst]", scope)) {
+      const date = new Date(element.dataset.jst.replace(" ", "T") + "+09:00");
+      if (!Number.isFinite(date.getTime())) continue;
       const display = formatJST(date);
       element.textContent = element.classList.contains("last-updated")
         ? `最終更新：${display}` : display;
@@ -191,7 +173,6 @@
 /* UNP_SETTINGS_MODULE_BEGIN */
 /*
  * UltimateNotePad — Preferences, theme, locale, and settings UI (v1)
- * Bundled into static/js/app.js by install_settings.py. No new runtime JS files.
  * Account sync is intentionally NOT implemented. Preferences remain local-only.
  */
 (() => {

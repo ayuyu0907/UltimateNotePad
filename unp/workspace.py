@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing
 from flask import request, jsonify, render_template, g
 from .core import app
-from .db import connect_db, valid_id, purge_expired, revision
+from .db import connect_db, valid_id, purge_expired, revision, jst_today, public_times
 from .query import page_notes, ORDERS
 from .tags import tag_dict
 
@@ -43,7 +43,7 @@ def retention():
 @app.get('/home/')
 @app.get('/')
 def index():
-    data=state()
+    data=public_times(state())
     data['account_id']=getattr(g,'account',{}).get('id',0)
     return render_template('workspace.html', state=data, selected=next((n for n in data['notes'] if n['id']==data['selected_id']),None), account_name=getattr(g,'account',{}).get('username',''))
 
@@ -56,7 +56,7 @@ def workspace_api():
 def home_api():
     """Small, authenticated dashboard; only metadata, never note bodies."""
     from datetime import date
-    day = request.args.get('day', date.today().isoformat())
+    day = request.args.get('day', jst_today().isoformat())
     try:
         day = date.fromisoformat(day).isoformat()
     except (TypeError, ValueError):
@@ -68,7 +68,12 @@ def home_api():
         note_count=c.execute('SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL AND is_archived=0').fetchone()[0]
         tasks=[dict(r) for r in c.execute('SELECT id,title,due_date FROM tasks WHERE completed=0 ORDER BY due_date IS NULL,due_date,id DESC LIMIT 5')]
         task_count=c.execute('SELECT COUNT(*) FROM tasks WHERE completed=0').fetchone()[0]
+        # Preserve the legacy pending list, but do not use its five-item cap for today's agenda.
+        today_tasks = [dict(row) for row in c.execute(
+            'SELECT id,title,description,due_date,completed FROM tasks WHERE due_date=? ORDER BY id DESC',
+            (day,),
+        )]
         events=[dict(r) for r in c.execute('SELECT id,title,event_time FROM calendar_events WHERE event_date=? ORDER BY event_time,id LIMIT 5',(day,))]
-    response=jsonify(ok=True,recent=recent,note_count=note_count,tasks=tasks,task_count=task_count,events=events,day=day)
+    response=jsonify(ok=True,recent=recent,note_count=note_count,tasks=tasks,task_count=task_count,today_tasks=today_tasks,events=events,day=day)
     response.headers['Cache-Control']='no-store, private'
     return response

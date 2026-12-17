@@ -752,15 +752,22 @@ export function modal(title, fields, submit, action = 'save') {
   };
   showDialog(d);
 }
-export function localDate(d = new Date()) {
+const japanDay = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+export function localDate(d) {
+  // Calendar navigation passes a date-only local calendar value, not an instant.
+  if (d === undefined) return japanDay.format(new Date());
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 export function dateLabel(v) {
   if (!v) return '';
-  const d = new Date(String(v).replace(' ', 'T'));
+  const raw = String(v).replace(' ', 'T');
+  const d = new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(raw) ? raw + '+09:00' : raw);
   return Number.isNaN(d.getTime())
     ? String(v)
     : d.toLocaleString(getPrefs().language === 'ja' ? 'ja-JP' : 'en-US', {
+        timeZone: 'Asia/Tokyo',
         month: 'short',
         day: 'numeric',
         hour: '2-digit',

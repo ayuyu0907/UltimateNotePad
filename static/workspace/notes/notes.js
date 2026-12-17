@@ -245,15 +245,23 @@ function controls(n) {
   $('#editor-favorite').setAttribute('aria-pressed', String(!!n?.is_favorite));
 }
 function expiration(s) {
-  const d = new Date(String(s).replace(' ', 'T'));
-  d.setDate(d.getDate() + 30);
+  const d = new Date(String(s).replace(' ', 'T') + '+09:00');
+  d.setUTCDate(d.getUTCDate() + 30);
   return Number.isNaN(d.getTime())
     ? ''
-    : d.toLocaleDateString(getPrefs().language === 'ja' ? 'ja-JP' : 'en-US');
+    : d.toLocaleDateString(getPrefs().language === 'ja' ? 'ja-JP' : 'en-US', { timeZone: 'Asia/Tokyo' });
 }
-function renderEditor() {
+// Rebuilds for metadata updates retain the current note's reading or writing mode.
+// A newly selected note always starts in preview, except immediately after creation.
+let switchMode = null;
+function renderEditor(requestedMode) {
   const target = $('#editor-content'),
     n = selected();
+  const previous = target.querySelector('.note-edit-form');
+  const mode = requestedMode ?? (previous?.dataset.noteId === String(n?.id)
+    ? previous.dataset.markdownMode
+    : 'preview');
+  switchMode = null;
   controls(n);
   clearTimeout(saveTimer);
   dirty = false;
@@ -326,6 +334,7 @@ function renderEditor() {
     {
       class: 'note-edit-form',
       id: 'note-edit-form',
+      'data-note-id': n.id,
       novalidate: '',
       on: {
         submit: (e) => {
@@ -369,7 +378,7 @@ function renderEditor() {
     ),
   );
   target.append(form);
-  mountMarkdown(body, form);
+  switchMode = mountMarkdown(body, form, mode);
   saveStatus('saved');
 }
 
@@ -508,7 +517,7 @@ async function saveCopy() {
 async function createAndOpen(data) {
   const r = await api('/notes/create', data);
   try {
-    await fetchState(activeView(), 1, r.id);
+    await fetchState(activeView(), 1, r.id, 'edit');
   } catch (e) {
     // The POST succeeded. Do not offer a second create if the list refresh failed.
     current = state.selected_id = r.id;
@@ -523,10 +532,22 @@ async function createAndOpen(data) {
       deleted_at: null,
     };
     renderList();
-    renderEditor();
+    renderEditor('edit');
     notify(e.message);
   }
+  focusNewNote(r.id);
+}
+function focusNewNote(id) {
   $('#shell').dataset.mobileEditor = 'true';
+  const focus = () => {
+    const body = $('#note-content');
+    if (current !== id || !body || body.hidden || $('#notes-screen').hidden || $('dialog[open]')) return;
+    body.focus();
+    body.setSelectionRange(body.value.length, body.value.length);
+  };
+  const dialog = $('dialog[open]');
+  if (dialog) dialog.addEventListener('close', focus, { once: true });
+  else focus();
 }
 function enterEditor() {
   $('#shell').dataset.mobileEditor = 'true';
@@ -551,7 +572,7 @@ async function selectNote(id) {
     enterEditor();
   });
 }
-async function fetchState(filters = state.filters, page = state.page, id = current) {
+async function fetchState(filters = state.filters, page = state.page, id = current, mode) {
   const start = searchVersion;
   // Only a server-backed view change needs to wait. Typing, saving and local
   // note selection stay available during a pending pin or favorite update.
@@ -568,7 +589,7 @@ async function fetchState(filters = state.filters, page = state.page, id = curre
   renderFilters(start !== searchVersion);
   renderList();
   $('#note-list').scrollTop = 0;
-  renderEditor();
+  renderEditor(mode);
 }
 
 // One writer per (note, field). Repeated presses change the desired value
@@ -884,8 +905,8 @@ function openCatalog(kind) {
                           { folder_id: Math.max(0, state.filters.folder) },
                           async (r) => {
                             d.close();
-                            await fetchState(activeView(), 1, r.id);
-                            $('#shell').dataset.mobileEditor = 'true';
+                            await fetchState(activeView(), 1, r.id, 'edit');
+                            focusNewNote(r.id);
                           },
                         );
                       }),
@@ -955,6 +976,10 @@ export function refreshLanguage() {
 export function initNotes() {
   if (initialized) return;
   initialized = true;
+  const screen = $('#notes-screen');
+  new MutationObserver(() => {
+    if (screen.hidden && !dirty) switchMode?.('preview');
+  }).observe(screen, { attributes: true, attributeFilter: ['hidden'] });
   renderFilters();
   renderList();
   renderEditor();
@@ -963,6 +988,7 @@ export function initNotes() {
     safe(() =>
       guarded(async () => {
         $('#shell').dataset.mobileEditor = 'false';
+        switchMode?.('preview');
         const active =
           $('.unp-note-row:not([hidden]) .note-row[aria-current="page"]') ||
           $('.view-nav [aria-current="page"]');
@@ -1057,7 +1083,7 @@ export function initNotes() {
 // Home shortcuts use internal note selection; the address bar never contains IDs.
 export async function openHomeNote(id) {
   await guarded(async () => {
-    await fetchState(activeView(), 1, id);
+    await fetchState(activeView(), 1, id, 'preview');
     enterEditor();
   });
 }

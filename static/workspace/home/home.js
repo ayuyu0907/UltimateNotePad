@@ -11,9 +11,10 @@ import {
   dateLabel,
   getPrefs,
 } from '../core/shared.js';
-import { toolLabel, waitForTaskWrites, toggleTask, selectAgenda } from '../tools/tools.js';
-let generation = 0;
+import { toolLabel, waitForTaskWrites, toggleTask, taskModal, selectAgenda } from '../tools/tools.js';
+let generation = 0, dayTimer;
 export function cancelHome() {
+  clearInterval(dayTimer);
   generation++;
 }
 const quick = [
@@ -56,49 +57,69 @@ function empty(key, glyph) {
   return node('p', { class: 'home-empty' }, icon(glyph), t(key));
 }
 
-// Keep a failed row actionable. Successful checks remove only that row.
-function pendingPanel(data, open) {
-  const panel = section('pendingTasks', 'openTasks', open, data.task_count, []);
+// The checkbox changes only completion. The text opens the full task and its description.
+function todayPanel(data, open) {
+  const en = getPrefs().language === 'en';
+  const panel = section(en ? 'Today’s tasks' : '今日のタスク', 'openTasks', open, 0, []);
   const count = $('.home-count', panel);
-  const emptyRow = empty('noPending', 'tasks');
-  const more = btn('showAll', open, { icon: 'arrow' });
-  more.hidden = true;
-  panel.append(emptyRow, more);
-  emptyRow.hidden = Boolean(data.task_count);
-  const update = () => {
-    const remaining = data.task_count - data.tasks.filter((x) => x.completed).length;
-    count.textContent = remaining;
-    const hasRows = Boolean(panel.querySelector('label'));
-    emptyRow.hidden = remaining !== 0 || hasRows;
-    more.hidden = !remaining || hasRows;
-  };
-  for (const task of data.tasks) {
+  count.setAttribute('aria-live', 'polite');
+  const rows = node('div', { class: 'home-task-list' });
+  const none = empty(en ? 'No tasks today' : '今日のタスクはありません', 'tasks');
+  const add = btn('addTask', () => edit(null, null), { icon: 'plus', class: 'home-task-add' });
+  panel.append(rows, none, add);
+  function update() {
+    const total = rows.childElementCount;
+    count.textContent = rows.querySelectorAll('input:checked').length + ' / ' + total;
+    none.hidden = total > 0;
+  }
+  function edit(task, row) {
+    taskModal(task, {
+      due: data.day,
+      saved(next) {
+        if (next.due_date !== data.day) {
+          row?.remove();
+          notify(en ? 'Saved in Tasks' : 'タスク一覧に保存しました');
+        } else if (row) {
+          const replacement = makeRow(next);
+          row.replaceWith(replacement);
+          $('#form-dialog').addEventListener('close', () => {
+            $('.home-task-text', replacement).focus({ preventScroll: true });
+          }, { once: true });
+        } else {
+          rows.prepend(makeRow(next));
+          rows.scrollTop = 0;
+        }
+        update();
+      },
+    });
+  }
+  function makeRow(task) {
     const check = node('input', {
       type: 'checkbox',
+      checked: !!task.completed,
       'aria-label': t('completed') + ' · ' + task.title,
     });
-    const row = node(
-      'label',
-      { class: 'home-item home-task' },
-      check,
+    const detail = node(
+      'button',
+      { class: 'home-task-text', type: 'button', title: t('edit') + ' · ' + task.title },
       node('strong', { text: task.title }),
-      task.due_date
-        ? node('small', { text: task.due_date === localDate() ? t('today') : task.due_date })
-        : null,
+      task.description?.trim() ? node('span', { text: task.description.trim() }) : null,
     );
+    const row = node('div', { class: 'home-task' },
+      node('label', { class: 'home-task-check' }, check), detail);
+    detail.onclick = () => edit(task, row);
     check.onchange = () =>
       toggleTask(task, check.checked, (checked, pending, failure) => {
         check.checked = task.completed = checked;
         row.setAttribute('aria-busy', String(pending));
+        detail.disabled = pending;
         if (failure) notify(failure);
-        if (checked && !pending) {
-          if (document.activeElement === check) $('button', panel).focus({ preventScroll: true });
-          row.remove();
-        }
         update();
       });
-    panel.append(row);
+    return row;
   }
+  for (const task of data.today_tasks) rows.append(makeRow(task));
+  update();
   return panel;
 }
 function overviewContent(r, actions) {
@@ -131,7 +152,7 @@ function overviewContent(r, actions) {
     node(
       'div',
       { class: 'home-agenda' },
-      pendingPanel(r, () => agenda('tasks')),
+      todayPanel(r, () => agenda('tasks')),
       section(
         'todayEvents',
         'openCalendar',
@@ -146,8 +167,15 @@ export async function renderHome(actions) {
   const version = ++generation,
     root = $('#home-screen'),
     day = localDate();
+  clearInterval(dayTimer);
+  dayTimer = setInterval(() => {
+    if (!document.hidden && !root.hidden && !$('dialog[open]') && day !== localDate()) {
+      safe(() => renderHome(actions));
+    }
+  }, 30000);
   const format = new Intl.DateTimeFormat(getPrefs().language === 'ja' ? 'ja-JP' : 'en-US', {
     dateStyle: 'full',
+    timeZone: 'Asia/Tokyo',
   });
   const header = node(
     'header',

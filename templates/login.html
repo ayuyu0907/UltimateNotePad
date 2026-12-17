@@ -5,21 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ログイン · UltimateNotePad</title>
   <link rel="icon" href="{{ url_for('static',filename='images/favicon.png') }}">
-  <script>
-    try {
-      const p = JSON.parse(localStorage.getItem('unp.preferences.v1') || '{}');
-      const system = matchMedia('(prefers-color-scheme:dark)');
-      const sync = () => {
-        const dark = p.theme === 'dark' || ((!p.theme || p.theme === 'system') && system.matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      };
-      sync();
-      system.addEventListener('change', sync);
-      if (p.language === 'en') document.documentElement.lang = 'en';
-    } catch {}
-  </script>
-  {% for css in ['workspace','home/home'] %}
-  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/' ~ css ~ '.css',v='20261215-lines') }}">
+  <script data-login src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217') }}"></script>
+  {% for css in ['workspace','auth/login'] %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/' ~ css ~ '.css',v='20261217') }}">
   {% endfor %}
 </head>
 <body class="login-page">
@@ -54,11 +42,6 @@
       <p class="muted" data-en="Your data is kept separate for each account.">データはアカウントごとに管理されます。</p>
     </div>
   </main>
-  <script>
-    if (document.documentElement.lang === 'en') {
-      document.title = 'Sign in · UltimateNotePad';
-      for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
-    }
-  </script>
+  <script src="{{ url_for('static',filename='workspace/auth/login.js',v='20261217') }}"></script>
 </body>
 </html>

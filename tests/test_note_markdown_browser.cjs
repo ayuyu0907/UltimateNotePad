@@ -32,7 +32,10 @@ const url = 'http://127.0.0.1:' + Number(process.env.UNP_TEST_PORT || 3001) + '/
     await page.reload();
     await page.locator('button[data-screen=notes]').click();
     let body = page.locator('#note-content');
-    await body.focus();
+    await page.locator('.note-md-preview h1').waitFor();
+    assert.equal(await body.isVisible(), false);
+    await page.locator('[data-mode=edit]').click();
+    assert(await body.evaluate((el) => document.activeElement === el));
     await body.evaluate((e) => e.setSelectionRange(e.value.indexOf('太'), e.value.length));
     await page.getByRole('button', { name: '太文字', exact: true }).click();
     if (!(await body.inputValue()).includes('**太文字テスト**')) throw Error('bold');
@@ -59,6 +62,8 @@ const url = 'http://127.0.0.1:' + Number(process.env.UNP_TEST_PORT || 3001) + '/
     await page.locator('button[data-screen=notes]').click();
     if (!(await page.locator('#note-content').inputValue()).includes('**太文字**'))
       throw Error('save');
+    await page.locator('.note-md-preview strong').waitFor();
+    assert.equal(await body.isVisible(), false);
     for (const language of ['ja', 'en']) {
       if (language === 'en') {
         await page.evaluate(() =>
@@ -72,7 +77,7 @@ const url = 'http://127.0.0.1:' + Number(process.env.UNP_TEST_PORT || 3001) + '/
         await page.emulateMedia({ colorScheme });
         for (const width of [1440, 1180, 761, 760, 430, 393, 375, 320]) {
           await page.setViewportSize({ width, height: width === 1440 ? 900 : 757 });
-          if (!(await body.isVisible())) await page.locator('.note-row').first().click();
+          if (!(await page.locator('.note-md-toolbar').isVisible())) await page.locator('.note-row').first().click();
           await page.locator('[data-mode=split]').click();
           await page.locator('.note-md-preview pre .hljs-keyword').waitFor();
           await page.evaluate(

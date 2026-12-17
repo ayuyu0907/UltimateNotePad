@@ -3,30 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- UNP_SETTINGS_BOOTSTRAP_BEGIN: apply theme before stylesheet render -->
-<script>
-(() => {
-  try {
-    const value = JSON.parse(localStorage.getItem('unp.preferences.v1') || '{}');
-    const theme = ['system','light','dark'].includes(value.theme) ? value.theme : 'system';
-    const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.documentElement.dataset.density = value.editor?.compact === true ? 'compact' : 'comfortable';
-    document.documentElement.lang = value.language === 'en' ? 'en' : 'ja';
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-  } catch {
-    document.documentElement.dataset.theme = 'light';
-  }
-})();
-</script>
-<!-- UNP_SETTINGS_BOOTSTRAP_END -->
+<script src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217') }}"></script>
   <meta name="theme-color" content="#f7f8fb">
   <title>UltimateNotePad</title>
   <!-- 既存のスタイルは維持。追加のアニメーションは別ファイルで管理します。 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace/classic/app.css') }}">
   <!-- 遷移先のメイン領域を描画してからView Transitionを開始する -->
   <link rel="expect" href="#main-content" blocking="render">
 </head>
@@ -154,7 +138,7 @@
             <span class="note-card-preview">{{ note.content[:60] if note.content else '本文なし' }}</span>
             <time
               class="note-card-date"
-              data-utc="{{ note.updated_at|default('') }}"
+              data-jst="{{ note.updated_at|default('') }}"
             >{{ note.updated_at|default('') }}</time>
             {% if note.folder_name %}<span class="unp-note-folder">{{ note.folder_name }}</span>{% endif %}
             {% if note.tags %}<span class="unp-tag-chips">{% for tag in note.tags %}<span class="unp-tag-chip" title="{{ tag.name }}"><span class="unp-tag-dot" style="--unp-tag-color:{{ tag.color }}" aria-hidden="true"></span><span class="unp-tag-chip-label">{{ tag.name }}</span></span>{% endfor %}</span>{% endif %}
@@ -238,7 +222,7 @@
         <div class="editor-metadata">
           <time
             class="last-updated"
-            data-utc="{{ selected_note.updated_at|default('') }}"
+            data-jst="{{ selected_note.updated_at|default('') }}"
           >最終更新：{{ selected_note.updated_at|default('') }}</time>
         </div>
 
@@ -418,8 +402,8 @@
 
   <!-- 日本時間をOS・ブラウザのタイムゾーンに関係なく表示する -->
   <!-- UI (search, dialogs, dates) + independent autosave module -->
-  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/autosave.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='workspace/classic/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='workspace/classic/autosave.js') }}" defer></script>
 <!-- UNP_SETTINGS_DIALOG_BEGIN : single shared dialog for future app preferences -->
 <dialog id="unp-settings-dialog" aria-labelledby="unp-settings-title" aria-describedby="unp-settings-subtitle">
   <header class="unp-settings-header">

@@ -43,7 +43,9 @@ let mode = localStorage.mode || "system",
   en = localStorage.lang === "en",
   auto = localStorage.auto !== "no";
 const L = (ja, eng) => (en ? eng : ja);
-const today = () => new Date().toLocaleDateString("sv-SE"),
+const JST = "Asia/Tokyo";
+const dayInJapan = new Intl.DateTimeFormat("sv-SE", { timeZone: JST });
+const today = () => dayInJapan.format(new Date()),
   monthOf = (d) => d.slice(0, 7);
 let day = today(),
   month = monthOf(day),
@@ -477,6 +479,14 @@ async function refresh(explicit = false) {
     }
   }
 }
+// Keep an open home screen in step with Japan midnight, even on foreign devices.
+let lastHomeDate = today();
+setInterval(() => {
+  if (account && page === "home" && !openSheet() && today() !== lastHomeDate) {
+    lastHomeDate = today();
+    refresh();
+  }
+}, 30000);
 let lastResume = 0;
 window.resumeApp = () => {
   if (Date.now() - lastResume > 5000 && page !== "edit" && !openSheet())
@@ -491,15 +501,15 @@ window.addEventListener("online", () => {
 });
 function fmt(n) {
   if (!n.time) return L("下書き", "Draft");
-  const d = new Date(n.time.replace(" ", "T"));
-  return isNaN(+d)
-    ? ""
-    : d.toLocaleString(
-        en ? "en-US" : "ja-JP",
-        today() === n.time.slice(0, 10)
-          ? { hour: "2-digit", minute: "2-digit" }
-          : { month: "short", day: "numeric" },
-      );
+  // The server returns unzoned Japanese wall times. Respect explicit offsets too.
+  const timestamp = n.time.replace(" ", "T");
+  const d = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(timestamp)
+    ? timestamp : timestamp + "+09:00");
+  if (isNaN(+d)) return "";
+  const options = dayInJapan.format(d) === today()
+    ? { hour: "2-digit", minute: "2-digit" }
+    : { month: "short", day: "numeric" };
+  return d.toLocaleString(en ? "en-US" : "ja-JP", { ...options, timeZone: JST });
 }
 const taskRow = (t) =>
   '<div class="todo ' +
@@ -517,7 +527,10 @@ const taskRow = (t) =>
   ) +
   B(
     "task:" + jobs.indexOf(t),
-    '<span class="clip">' + E(t.title) + "</span>",
+    '<span class="clip">' + E(t.title) + "</span>" +
+      (t.description?.trim()
+        ? '<span class="task-description clip">' + E(t.description.trim()) + "</span>"
+        : ""),
     "grow",
   ) +
   '<small class="' +
@@ -566,17 +579,19 @@ function row(n, active = false) {
   );
 }
 function home() {
+  lastHomeDate = today();
   const d = new Date(),
     language = en ? "en-US" : "ja-JP",
     all = L("すべて見る", "See all");
   const title = d.toLocaleDateString(language, {
+    timeZone: JST,
     month: "long",
     day: "numeric",
   });
   const sub =
-    d.toLocaleDateString(language, { weekday: "long" }) +
+    d.toLocaleDateString(language, { weekday: "long", timeZone: JST }) +
     "　" +
-    d.getFullYear() +
+    dayInJapan.format(d).slice(0, 4) +
     (en ? "" : "年");
   const recent = [...notes].sort(
     (a, b) =>
@@ -668,12 +683,10 @@ function edit() {
     (n.id > 0
       ? icon("star:" + n.id, "star", L("お気に入り", "Favorite"), !!n.star)
       : "") +
-    icon(
-      "preview",
-      preview ? "pen-line" : "eye",
-      preview ? L("編集", "Edit") : L("プレビュー", "Preview"),
-    ) +
-    B("save", L("保存", "Save"), "primary") +
+    (preview
+      ? B("preview", I("pen-line") + L("編集", "Edit"), "primary")
+      : icon("preview", "eye", L("プレビュー", "Preview")) +
+        B("save", L("保存", "Save"), "primary")) +
     icon("noteMenu", "ellipsis-vertical", L("整理", "Organize")) +
     '</div><div class="editor">' +
     (preview
@@ -761,12 +774,13 @@ function tasks() {
   );
 }
 function calendar() {
-  const first = new Date(month + "-01T12:00:00"),
-    end = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const first = new Date(month + "-01T00:00:00Z"),
+    end = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const fmtDay = (i) => month + "-" + String(i + 1).padStart(2, "0");
   return (
     pageTop(
       first.toLocaleDateString(en ? "en-US" : "ja-JP", {
+        timeZone: JST,
         month: "long",
         year: "numeric",
       }),
@@ -778,7 +792,7 @@ function calendar() {
     [...(en ? "SMTWTFS" : "日月火水木金土")]
       .map((s) => "<small>" + s + "</small>")
       .join("") +
-    "<span></span>".repeat(first.getDay()) +
+    "<span></span>".repeat(first.getUTCDay()) +
     Array.from({ length: end }, (_, i) => {
       const key = fmtDay(i);
       return B(
@@ -975,7 +989,7 @@ function go(a) {
     save(current);
   close();
   page = a;
-  preview = false;
+  preview = a === "edit" && current?.id > 0;
   render();
 }
 function openNote(n) {
@@ -1360,6 +1374,7 @@ async function act(action) {
   if (a === "preview") {
     preview = !preview;
     render();
+    if (!preview) $("#body").focus();
     return;
   }
   if (a === "format") {
@@ -1467,9 +1482,9 @@ async function act(action) {
     return;
   }
   if (a === "next" || a === "prev") {
-    const d = new Date(month + "-01T12:00:00");
-    d.setMonth(d.getMonth() + (a === "next" ? 1 : -1));
-    await changeMonth(d.toLocaleDateString("sv-SE"));
+    const d = new Date(month + "-01T00:00:00Z");
+    d.setUTCMonth(d.getUTCMonth() + (a === "next" ? 1 : -1));
+    await changeMonth(dayInJapan.format(d));
     return;
   }
   if (

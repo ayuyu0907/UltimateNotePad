@@ -3,7 +3,7 @@ import sqlite3
 import hashlib
 import json
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from contextlib import closing
 MAX_ID = 2**63 - 1
 
@@ -24,6 +24,35 @@ def connect_db(path=None):
 
 def valid_id(value):
     return isinstance(value,int) and not isinstance(value,bool) and 1 <= value <= MAX_ID
+
+JST = timezone(timedelta(hours=9), 'JST')
+
+
+def jst_today():
+    return datetime.now(JST).date()
+
+
+def _jst_text(value):
+    # Existing SQLite timestamps have no zone. astimezone reads the host's
+    # local offset at that date for naive input and respects explicit offsets.
+    if not isinstance(value, str) or len(value) < 16:
+        return value
+    try:
+        stamp = datetime.fromisoformat(value)
+        return stamp.astimezone(JST).strftime('%Y-%m-%d %H:%M:%S')
+    except (ValueError, OverflowError, OSError):
+        return value
+
+
+def public_times(value):
+    """Project metadata to Japan time without changing revisions or stored values."""
+    if isinstance(value, dict):
+        return {k: _jst_text(v) if k in ('created_at', 'updated_at', 'deleted_at')
+                else public_times(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [public_times(v) for v in value]
+    return value
+
 
 def now_text():
     return datetime.now().strftime('%Y-%m-%d %H:%M:%S')

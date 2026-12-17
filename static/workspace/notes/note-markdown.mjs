@@ -1,5 +1,5 @@
 import { marked, Renderer } from '../vendor/marked.mjs';
-import { t } from '../core/shared.js';
+import { icon, t } from '../core/shared.js';
 
 // Highlight.js is a progressive enhancement for fenced, explicitly labelled code.
 // Keep the original text for unsupported languages, long blocks or loading failures.
@@ -266,6 +266,7 @@ export function localizeMarkdown(form) {
   for (const b of toolbar.querySelectorAll('[data-mode]')) {
     const key = { edit: 'mdEdit', split: 'mdSplit', preview: 'mdPreview' }[b.dataset.mode];
     b.textContent = t(key);
+    if (b.dataset.mode === 'edit') b.prepend(icon('edit'));
     b.setAttribute('aria-label', t(key));
     b.dataset.tip = t(key);
   }
@@ -280,8 +281,7 @@ export function localizeMarkdown(form) {
     if (!form.querySelector('textarea').value) preview.textContent = t('mdEmpty');
   }
 }
-let mode = 'edit';
-export function mountMarkdown(body, form) {
+export function mountMarkdown(body, form, initialMode = 'preview') {
   const toolbar = document.createElement('div');
   toolbar.className = 'note-md-toolbar';
   toolbar.setAttribute('role', 'group');
@@ -440,7 +440,10 @@ export function mountMarkdown(body, form) {
   controls.append(more);
   const modeButtons = [];
   function setMode(next) {
-    mode = next;
+    if (form.dataset.markdownMode === next) return;
+    more.open = false;
+    const title = form.querySelector('#note-title');
+    if (title) title.readOnly = next === 'preview' && !!title.value.trim();
     body.hidden = next === 'preview';
     controls.hidden = body.hidden;
     preview.hidden = next === 'edit';
@@ -454,7 +457,11 @@ export function mountMarkdown(body, form) {
     ['split', t('mdSplit')],
     ['preview', t('mdPreview')],
   ]) {
-    const b = button(label, label, () => setMode(key));
+    const b = button(label, label, () => {
+      setMode(key);
+      if (key === 'edit') body.focus({ preventScroll: true });
+      else if (key === 'preview') preview.focus({ preventScroll: true });
+    });
     b.dataset.mode = key;
     modeButtons.push(b);
     modes.append(b);
@@ -479,6 +486,7 @@ export function mountMarkdown(body, form) {
     }
   });
   localizeMarkdown(form);
-  setMode(mode);
+  setMode(initialMode);
   fitActions();
+  return setMode;
 }

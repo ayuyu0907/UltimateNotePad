@@ -367,7 +367,18 @@ header,
   color: var(--mute);
 }
 .todo button.grow {
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  align-content: center;
+  gap: 2px;
+  padding-block: 7px;
+}
+.todo .task-description {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: normal;
+  text-decoration: none;
 }
 .today {
   color: var(--accent);

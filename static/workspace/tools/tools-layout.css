@@ -585,11 +585,29 @@
 .task-row .item-text strong {
   font-size: 15px;
 }
-.task-row .item-text p {
+.task-row button.task-description {
+  display: block;
+  padding: 3px 0;
+  min-height: 28px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.task-row button.task-description[aria-expanded='false'] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+.task-row button.task-description[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--surface);
 }
 .task-list .task-row {
   position: relative;

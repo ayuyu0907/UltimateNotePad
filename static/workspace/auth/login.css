@@ -1,0 +1,86 @@
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  padding: clamp(12px, 4vw, 36px);
+}
+.login-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 440px);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 14px 44px #0000000a;
+}
+.login-card h1 {
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.login-logo { filter: grayscale(1); }
+.login-card input {
+  min-height: 44px;
+  font-size: 16px;
+  width: 100%;
+  margin-top: 6px;
+}
+.login-card code { overflow-wrap: anywhere; }
+.login-card .primary { min-height: 46px; }
+[data-theme='dark'] .login-scenery:before {
+  filter: invert(1) hue-rotate(180deg);
+  opacity: 0.86;
+}
+.login-scenery {
+  height: clamp(90px, 16dvh, 126px);
+  position: relative;
+  isolation: isolate;
+  background: var(--surface);
+}
+.login-scenery:before {
+  inset: 0;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: url(../home/horizon.svg) right bottom/cover no-repeat;
+}
+.login-body {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 5vw, 34px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.login-brand {
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.login-brand img {
+  border-radius: 8px;
+}
+.login-body .tool-form {
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.login-body .tool-form label {
+  font-size: 14px;
+  color: var(--ink);
+  gap: 0;
+  min-width: 0;
+}
+.login-body .tool-form .primary {
+  margin-top: 4px;
+}
+.login-body .muted {
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}

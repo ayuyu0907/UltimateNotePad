@@ -6,7 +6,7 @@ import re
 import sqlite3
 from flask import request, jsonify
 from .core import app
-from .db import connect_db, now_text, valid_id
+from .db import connect_db, now_text, valid_id, jst_today
 
 
 def fail(code='invalid', status=400):
@@ -164,7 +164,7 @@ def task_complete(item_id):
 
 @app.get('/api/calendar')
 def calendar():
-    month=request.args.get('month',date.today().strftime('%Y-%m'))
+    month=request.args.get('month',jst_today().strftime('%Y-%m'))
     try:
         first=iso_date(month+'-01')
         if len(month)!=7: raise ValueError()

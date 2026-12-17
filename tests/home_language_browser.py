@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     extra.reload()
     expect(extra.locator(".home-header h1")).to_have_text("Your workspace today")
     extra.goto(root + "/home/")
-    expect(extra.locator(".home-agenda")).to_contain_text("No open tasks")
+    expect(extra.locator(".home-agenda")).to_contain_text("No tasks today")
     extra.goto(root + "/home?from=bookmark")
     expect(extra.locator(".home-header h1")).to_have_text("Your workspace today")
     extra.click("#settings-open")

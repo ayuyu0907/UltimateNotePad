@@ -1026,27 +1026,6 @@ dialog {
 .rail-bottom #account-open {
   min-height: 48px;
 }
-.login-page {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-}
-.login-card {
-  display: grid;
-}
-.login-logo {
-  border-radius: 14px;
-}
-.login-card input {
-  width: 100%;
-  margin-top: 6px;
-}
-.login-card code {
-  overflow-wrap: anywhere;
-}
-.login-card .primary {
-  min-height: 46px;
-}
 .dialog-body > a.primary {
   display: flex;
   justify-content: center;
@@ -1082,9 +1061,6 @@ dialog {
   .paper,
   .note-edit-form {
     padding: 14px;
-  }
-  .login-card {
-    padding: 24px;
   }
 }
 
@@ -1269,8 +1245,7 @@ textarea,
 button,
 .utility-output,
 .markdown-preview,
-.dialog-body,
-.login-card {
+.dialog-body {
   color: var(--ink);
 }
 input,
@@ -2377,37 +2352,6 @@ dialog {
 .account-menu .account-action {
   border: 0;
   border-radius: 6px;
-}
-.login-page {
-  background: var(--bg);
-  padding: 20px;
-}
-.login-card {
-  background: var(--paper);
-  box-shadow: none;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: clamp(20px, 5vw, 36px);
-  gap: 14px;
-  width: min(100%, 440px);
-}
-.login-card h1 {
-  font-size: 26px;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-.login-card .muted {
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.login-logo {
-  filter: grayscale(1);
-}
-.login-card input {
-  min-height: 44px;
-  font-size: 16px;
 }
 /* Tooltip: one non-interactive layer, including native-dialog popover top layer. */
 .outline-tip {

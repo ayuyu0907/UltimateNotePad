@@ -1,7 +1,7 @@
 """Run from project root with PYTHONPATH=. ; see verification/README.md."""
 from pathlib import Path
 import os,sys,subprocess,threading,secrets,tempfile,json,zipfile,mimetypes
-from datetime import date
+from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 from unp.core import app
@@ -34,11 +34,11 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         return web.get('/api/v1/'+path,base_url=base).json
     csrf=get('session')['csrf_token']
     csrf=post('session',dict(username='tester',password='test-password-123'))['csrf_token']
-    today=date.today().isoformat()
+    today=datetime.now(timezone(timedelta(hours=9))).date().isoformat()
     for t in ['読書ノート｜デザインの原則','プロジェクトの企画メモ','冬の京都、日帰りの旅']:
         n=post('notes',dict(title=t,content='## 行きたい場所\n\n朝の静かな時間に、**嵐山**を散歩する。\n\n- [x] 列車の時間を調べる\n- [ ] 写真を撮る'))
     nid=str(n['id'])
-    post('tasks/create',dict(title='旅行のルートを調べる',due_date=today))
+    post('tasks/create',dict(title='旅行のルートを調べる',description='出発時刻と乗換駅',due_date=today))
     post('calendar/create',dict(title='デザインレビュー',event_date=today,event_time='14:00'))
     proc=subprocess.Popen(['java','-Djavax.net.ssl.trustStore='+str(kit/'testtrust'),'-Djavax.net.ssl.trustStorePassword=changeit','-cp',str(kit/'build/check')+os.pathsep+str(kit/'json-20240303.jar'),'jp.ultimate.notepad.Bridge'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     offline=False
@@ -70,9 +70,9 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     shot('home')
     click('done:0')
     expect(p.locator('.done')).to_be_visible()
+    expect(p.locator('.done .task-description')).to_have_text('出発時刻と乗換駅')
     click('star:'+nid)
     click('note:'+nid)
-    click('preview')
     expect(p.locator('.md strong')).to_have_text('嵐山')
     shot('markdown')
     click('preview')

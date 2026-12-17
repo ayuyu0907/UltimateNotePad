@@ -93,6 +93,22 @@
     0 1px 4px #0002,
     inset 0 0 0 1px var(--line);
 }
+/* Keep the edit action discoverable when the formatting tools are hidden. */
+.note-md-modes [data-mode='edit'] > span {
+  display: none;
+}
+[data-markdown-mode='preview'] .note-md-modes [data-mode='edit'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+[data-markdown-mode='preview'] .note-md-modes [data-mode='edit'] > span {
+  display: inline-flex;
+  align-items: center;
+}
+[data-markdown-mode='preview'] .note-md-modes [data-mode='edit'] svg {
+  width: 15px;
+  height: 15px;
+}
 .md-more {
   position: static;
   flex: none;

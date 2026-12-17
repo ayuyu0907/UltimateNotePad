@@ -1,0 +1,32 @@
+"""Run against the disposable note_markdown_browser_server fixture only."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    page = browser.new_page(timezone_id='America/Los_Angeles')
+    page.set_default_timeout(3500)
+    page.goto("http://127.0.0.1:3001/")
+    page.fill("[name=username]", "tester")
+    page.fill("[name=password]", "test-password-123")
+    page.click("button[type=submit]")
+    page.click(".home-task-add")
+    page.fill("#modal-form [name=title]", "提出する")
+    page.fill("#modal-form [name=description]", "資料を添付")
+    page.click("#modal-form button[type=submit]")
+    row = page.locator(".home-task")
+    expect(row).to_contain_text("資料を添付")
+    row.locator("input").check()
+    expect(row.locator("strong")).to_have_css("text-decoration-line","line-through")
+    expect(row).to_have_attribute("aria-busy", "false")
+    page.reload()
+    expect(row.locator("input")).to_be_checked()
+    row.locator("button").click()
+    page.fill("#modal-form [name=description]", "追記")
+    page.click("#modal-form button[type=submit]")
+    expect(row).to_contain_text("追記")
+    row.locator("input").uncheck()
+    expect(row).to_have_attribute("aria-busy", "false")
+    expect(row.locator("strong")).to_have_css("text-decoration-line","none")
+    print("PASS home add, description, complete, persist, edit, undo")
+    browser.close()

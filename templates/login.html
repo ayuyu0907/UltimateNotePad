@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>UltimateNotePad · ログイン</title>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-  <script data-login src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217-fuji') }}"></script>
-  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/auth/login.css',v='20261217-fuji') }}">
-  <script defer src="{{ url_for('static',filename='workspace/auth/login.js',v='20261217-fuji') }}"></script>
+  <script data-login src="{{ url_for('static',filename='workspace/core/boot.js',v='20261217-sunrise') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='workspace/auth/login.css',v='20261217-sunrise') }}">
+  <script defer src="{{ url_for('static',filename='workspace/auth/login.js',v='20261217-sunrise') }}"></script>
   <noscript><style>.tools,footer,#dial,#eye{display:none}.shell{grid-template-rows:auto 1fr}</style></noscript>
 </head>
-<body>
+<body data-scene="photo">
 <div class="scenic"></div>
 <div class="shell">
 <header><div class="mark"><img alt="" src="{{ url_for('static', filename='images/icon.webp') }}">UltimateNotePad</div>

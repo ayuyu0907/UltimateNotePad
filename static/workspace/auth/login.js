@@ -104,6 +104,7 @@
   }
   function change(name) {
     scene = name;
+    body.dataset.scene = name;
     cls.remove('ink', 'mono');
     if (name === 'mono' || name === 'ink') cls.add(name);
     $('.scenic').style.backgroundImage = pic && name === 'local' ? 'url(' + pic + ')' : '';
